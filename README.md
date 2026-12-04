@@ -1,6 +1,6 @@
 # ZooGlass website
 
-Run `python3 build.py` to generate the nine-page Folio site in `dist/` for
+Run `python3 build.py` to generate the twelve-page Folio site in `dist/` for
 zooglass.io. Editable pages, layout, footer and styles live in `src/`.
 
 The Demonstrations section uses ordinary page links to switch between Fleet,
@@ -46,3 +46,9 @@ Twitter cards. The homepage also declares the ZooGlass site name using WebSite
 JSON-LD. The 1200×630 `src/share.png` supplies the shared preview image. The build
 emits a sitemap and robots.txt. These are hints: search engines and messaging
 apps choose what to display and may cache earlier previews.
+
+The Integrations section provides a reader-first Kafka overview, setup path and
+recovery guide. Repository configuration and detailed operating contracts remain
+the technical reference. Keep the supported Kafka profile aligned with the core
+adapter guide; RabbitMQ is planned, not delivered. Website changes require owner
+preview before publication.

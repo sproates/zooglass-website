@@ -1,0 +1,37 @@
+<p class="eyebrow">Kafka integration guide</p>
+<h1>Get your first view.</h1>
+<p class="page-intro">Start with three sources and two orders. See the view take shape, then adapt the configuration to your own events.</p>
+<nav class="demo-navigation" aria-label="Integration guide">
+  <a href="integrations.html">Kafka overview</a><a href="integrations-kafka.html" aria-current="page">Get connected</a><a href="integrations-recovery.html">Handle interruptions</a>
+</nav>
+<div class="guide-layout">
+  <aside class="guide-contents" aria-label="On this page"><strong>On this page</strong><a href="#before-you-start">Before you start</a><a href="#try-example">Try the example</a><a href="#connect">Connect your own broker</a><a href="#observe">Know what to look for</a></aside>
+  <div class="guide-body">
+    <section id="before-you-start" class="guide-section"><h2>Before you start</h2><p>The automated example starts its own Kafka broker and ZooGlass service. You need Docker, the tools listed below and a prepared ZooGlass JAR. To connect your own deployment afterwards, provide a broker, a SQLite-backed service and a place to keep the adapter’s journal. The service database and adapter journal are separate files, and both matter for recovery.</p>
+      <details><summary>Tools, versions and security settings</summary><div><p>The qualified profile uses Kafka broker and Java client <strong>4.2.2</strong>. The local walkthrough needs Java 25, Node 26, Python 3, OpenSSL and Docker. Prepare the ZooGlass JAR separately; running the walkthrough does not build it.</p><p>Kafka topics must use the documented size and decompression limits. Use a patched Java runtime or the documented JVM mitigation. For a remote broker, follow the TLS/SCRAM setup.</p><p><a href="https://github.com/sproates/zooglass/blob/main/adapters/kafka/README.md#prepare-and-test">Preparation commands and current security profile</a></p></div></details>
+      <p class="guide-boundary">Use fresh, dedicated example topics and a new consumer group. Do not point a new journal at an existing production history without establishing the correct starting point.</p>
+    </section>
+    <section id="try-example" class="guide-section"><h2>Try the example first</h2><p>The supplied walkthrough creates isolated test infrastructure, sends the example events and verifies the results. It also exercises a lost receipt and recovery across a service restart.</p><p>After completing the preparation above, run this from the repository’s <code>workbench</code> directory:</p>
+      <pre tabindex="0" aria-label="Run the Kafka order walkthrough"><code>node --import tsx --test \
+  test/adapters/kafka-orders.test.ts</code></pre>
+      <p>A passing result confirms the example’s expected views, receipts and Kafka positions. This is an automated qualification exercise; the next step connects your own service and broker.</p>
+    </section>
+    <section id="connect" class="guide-section"><h2>Connect your own broker</h2>
+      <ol class="guide-steps">
+        <li><h3>Give each source its own topic</h3><p>Create <code>orders</code>, <code>payments</code> and <code>deliveries</code>, each with one partition and the required topic policies. Record the cluster ID and each topic’s unique ID.</p></li>
+        <li><h3>Tell ZooGlass what to assemble</h3><p>The runtime configuration maps each source to a field in the order view. It explicitly allows partial views and marks delivery reports stale after 15 seconds for this demonstration.</p><a href="https://github.com/sproates/zooglass/blob/main/examples/kafka-orders/zooglass.json">View the runtime configuration</a></li>
+        <li><h3>Tell the adapter where to read and write</h3><p>Copy the adapter configuration and fill in your broker address, observed IDs and ZooGlass operator endpoint. Keep credentials in the environment. Initialise a new journal once; use that same journal on later runs.</p><a href="https://github.com/sproates/zooglass/blob/main/examples/kafka-orders/adapter.example.json">View the adapter configuration</a></li>
+        <li><h3>Send one stage, then inspect the view</h3><p>Use the order ID as the Kafka record key. Send the staged inputs one at a time and run the adapter between stages. Read the resulting snapshot through ZooGlass’s protected viewer endpoint.</p><a href="https://github.com/sproates/zooglass/blob/main/examples/kafka-orders/README.md#configure-your-own-local-example">Copy the complete setup and run commands</a></li>
+      </ol>
+    </section>
+    <section id="observe" class="guide-section"><h2>Know what to look for</h2>
+      <div class="view-progression">
+        <article><p class="guide-label">Order arrives</p><h3>Partial</h3><p>The order is placed. Payment and delivery are still missing.</p></article>
+        <article><p class="guide-label">Other sources arrive</p><h3>Ready</h3><p>All three contributions are present. Your application decides what to do next.</p></article>
+        <article><p class="guide-label">Delivery goes quiet</p><h3>Stale</h3><p>The saved delivery value remains visible, but its freshness status changes.</p></article>
+      </div>
+      <p class="guide-boundary"><strong>Ready does not mean fresh.</strong> A view can contain every contribution while one is stale. A repeated business payload at a new Kafka position is also a new publication, not a retry of the old one.</p>
+      <a class="guide-button" href="integrations-recovery.html">Next: handle interruptions</a>
+    </section>
+  </div>
+</div>

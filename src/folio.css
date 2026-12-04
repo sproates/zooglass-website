@@ -538,3 +538,53 @@ th {
 .text-link + .text-link {
   margin-left: 1rem;
 }
+
+/* Integration guides retain the folio, with a short reading path and optional detail. */
+.guide-opening { margin-top: 32px; }
+.guide-opening h2 { font-size: clamp(28px, 3.5vw, 44px); font-weight: normal; line-height: 1.15; letter-spacing: -0.035em; margin: 12px 0 24px; }
+.guide-label { font: 600 14px/1.5 system-ui, sans-serif; color: #66553c; margin-bottom: 12px; }
+.guide-button { display: inline-block; padding: 12px 20px; margin-top: 24px; background: var(--ink); color: var(--bg); font: 600 16px/1.5 system-ui, sans-serif; text-decoration: none; }
+.integration-flow { align-self: center; padding: 28px; background: var(--plate); border: 1px solid #bdb098; }
+.source-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; font: 600 14px/1.5 system-ui, sans-serif; }
+.source-tags span { padding: 7px 12px; border: 1px solid #a39782; }
+.flow-connector { height: 24px; width: 1px; background: #917954; margin: auto; }
+.flow-stage { border: 1px solid #a39782; padding: 16px; text-align: center; }
+.flow-stage strong, .flow-stage span { display: block; }
+.flow-stage span { font: 16px/1.5 system-ui, sans-serif; margin-top: 8px; }
+.flow-result { background: var(--bg); }
+.guide-note { padding: 28px; background: var(--plate); align-self: start; }
+.guide-links { display: flex; flex-wrap: wrap; gap: 16px 28px; margin-top: 24px; }
+.guide-layout { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 5vw; margin-top: 48px; }
+.guide-contents { align-self: start; border-top: 1px solid #bdb098; padding-top: 20px; font: 16px/1.5 system-ui, sans-serif; }
+.guide-contents a, .guide-contents strong { display: block; margin-bottom: 14px; }
+.guide-body { max-width: 800px; min-width: 0; }
+.guide-section { border-top: 1px solid #bdb098; padding: 32px 0; scroll-margin-top: 24px; }
+.guide-section h2 { font: normal clamp(28px, 3vw, 40px)/1.2 Georgia, serif; margin-bottom: 22px; letter-spacing: -0.03em; }
+.guide-section p { max-width: 64ch; margin-bottom: 18px; }
+.guide-section details { border-block: 1px solid #bdb098; margin: 24px 0; }
+.guide-section summary { cursor: pointer; padding: 16px 0; font: 600 16px/1.5 system-ui, sans-serif; }
+.guide-section summary:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+.guide-section details > div { padding: 8px 0; }
+.guide-boundary { border-left: 3px solid #917954; padding-left: 20px; margin-top: 24px; }
+.guide-section pre { max-width: 100%; overflow: auto; padding: 20px; background: var(--plate); font: 15px/1.7 ui-monospace, monospace; }
+.guide-steps { margin: 0; padding-left: 24px; }
+.guide-steps li { padding: 0 0 32px 12px; }
+.guide-steps li::marker { font: 600 16px system-ui, sans-serif; }
+.guide-steps li a { font: 16px/1.5 system-ui, sans-serif; }
+.view-progression { display: grid; gap: 20px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.view-progression article { border-top: 3px double #a39782; padding-top: 16px; }
+.recovery-sequence { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; padding-left: 24px; }
+.recovery-sequence li { padding-left: 8px; }
+@media (max-width: 1000px) { .folio header { flex-wrap: wrap; } .folio header nav { flex-wrap: wrap; } }
+@media (max-width: 740px) {
+  .guide-layout { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .guide-contents { display: flex; flex-wrap: wrap; gap: 12px 20px; }
+  .guide-contents a { margin: 0; }
+  .guide-contents strong { width: 100%; margin: 0; }
+  .view-progression, .recovery-sequence { grid-template-columns: minmax(0, 1fr); }
+  .integration-flow, .guide-note { padding: 20px; }
+  .guide-section { padding: 28px 0; }
+}
+
+.guide-button:focus-visible { outline-color: var(--ink); }
+.guide-section pre code { font-size: inherit; }

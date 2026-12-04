@@ -1,0 +1,44 @@
+<p class="eyebrow">From events to a shared picture</p>
+<h1>Connect your sources.</h1>
+<p class="page-intro">Orders in one place. Payments in another. Deliveries somewhere else. Bring their events together in a view your application can use.</p>
+<nav class="demo-navigation" aria-label="Integration guide">
+  <a href="integrations.html" aria-current="page">Kafka overview</a>
+  <a href="integrations-kafka.html">Get connected</a>
+  <a href="integrations-recovery.html">Handle interruptions</a>
+</nav>
+<section class="chapter guide-opening">
+  <div class="two-column">
+    <div>
+      <p class="guide-label">Available now · Kafka input</p>
+      <h2>Keep the facts in Kafka.<br>Let ZooGlass build the view.</h2>
+      <p class="measure">The adapter reads your Kafka records and sends them to ZooGlass. You choose how each source contributes to a field. ZooGlass maintains the resulting view and makes it available to your application.</p>
+      <a class="guide-button" href="integrations-kafka.html">Start with the order example</a>
+    </div>
+    <div class="integration-flow" aria-label="Orders, payments and deliveries flow through the Kafka adapter into a ZooGlass order view">
+      <div class="source-tags"><span>Orders</span><span>Payments</span><span>Deliveries</span></div>
+      <div class="flow-connector" aria-hidden="true"></div>
+      <div class="flow-stage"><strong>Kafka input adapter</strong><span>Save the input. Deliver it. Confirm the receipt.</span></div>
+      <div class="flow-connector" aria-hidden="true"></div>
+      <div class="flow-stage flow-result"><strong>One order view in ZooGlass</strong><span>Order placed · Payment received · Delivery packed</span></div>
+    </div>
+  </div>
+</section>
+<section class="chapter">
+  <h2>What your application gets</h2>
+  <div class="three-column">
+    <article><h3>A useful view before every source arrives</h3><p>Show the order as soon as it is known. The example publishes partial views and identifies the missing payment or delivery contribution.</p></article>
+    <article><h3>Freshness you can see</h3><p>A delivery report can become stale without disappearing. Your application can distinguish “we have a value” from “we have heard from this source recently”.</p></article>
+    <article><h3>A defined way back after interruption</h3><p>The adapter keeps the original publication on disk. If a reply is lost, it retries that saved publication instead of inventing a new update.</p></article>
+  </div>
+</section>
+<section class="chapter">
+  <div class="two-column">
+    <div><h2>When does Kafka move on?</h2><p class="measure">After ZooGlass confirms durable acceptance for the configured target field, the adapter saves that receipt and advances its Kafka position. Merely sending a record is not enough.</p></div>
+    <div class="guide-note"><h3>One contribution can succeed while the view is still partial</h3><p>An accepted payment does not have to wait for a delivery report. The adapter confirms its own required field; the view separately describes which contributions are present.</p><a href="integrations-recovery.html">Understand receipts and recovery</a></div>
+  </div>
+</section>
+<section class="closing" id="supported-profile">
+  <h2>A clear starting point</h2>
+  <p>This Kafka adapter supports a fixed set of topics and partitions, one active owner, and a local disk journal with explicit limits. It does not provide automatic cross-machine adapter failover or unlimited replay. RabbitMQ input is the next planned adapter.</p>
+  <div class="guide-links"><a href="integrations-kafka.html#before-you-start">Check what you need</a><a href="https://github.com/sproates/zooglass/blob/main/adapters/kafka/README.md">Full operating contract on GitHub</a></div>
+</section>

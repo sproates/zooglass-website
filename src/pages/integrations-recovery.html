@@ -1,0 +1,26 @@
+<p class="eyebrow">Kafka integration guide</p>
+<h1>Pick up where you left off.</h1>
+<p class="page-intro">A lost connection leaves a question: did ZooGlass accept the input? Recovery starts with the saved publication, not a guess.</p>
+<nav class="demo-navigation" aria-label="Integration guide"><a href="integrations.html">Kafka overview</a><a href="integrations-kafka.html">Get connected</a><a href="integrations-recovery.html" aria-current="page">Handle interruptions</a></nav>
+<section class="chapter guide-opening">
+  <h2>When the update arrives but the reply doesn’t</h2>
+  <ol class="recovery-sequence">
+    <li><h3>The adapter saves the input</h3><p>Its local journal holds the publication’s identity and exact bytes before sending.</p></li>
+    <li><h3>ZooGlass commits the update</h3><p>The view changes, but the receipt is lost. The adapter has no saved confirmation, so Kafka’s position cannot move on.</p></li>
+    <li><h3>The adapter retries the saved publication</h3><p>While its identity evidence is retained, ZooGlass recognises the duplicate and returns the original outcome. The adapter saves that evidence before advancing Kafka’s position.</p></li>
+  </ol>
+  <p class="guide-boundary">Retrying the same publication does not turn it into a fresh report. The example verifies that duplicate recovery preserves the original delivery receipt time.</p>
+</section>
+<section class="chapter">
+  <h2>Choose the action that matches the state</h2>
+  <div class="three-column">
+    <article><p class="guide-label">Pending input</p><h3>Resume with the same journal</h3><p>Run the adapter again against the unchanged broker history and target store. It resumes saved work before reading new input.</p></article>
+    <article><p class="guide-label">Durable hold</p><h3>Resolve the cause, then retry</h3><p>A rejected field, missing durable evidence or access failure can leave a hold. Inspect it, correct the cause and explicitly use <code>retry</code>. An ordinary restart does not release it.</p></article>
+    <article><p class="guide-label">History has changed</p><h3>Stop and reconcile</h3><p>A recreated topic, changed mapping or restored database is not an ordinary interruption. Establish continuity before resuming.</p></article>
+  </div>
+  <a class="text-link" href="https://github.com/sproates/zooglass/blob/main/adapters/kafka/README.md#holds-and-recovery">Inspection commands and recovery reference</a>
+</section>
+<section class="chapter">
+  <div class="two-column"><div><h2>Keep the three histories together</h2><p class="measure">Kafka, the adapter journal and ZooGlass’s database each hold part of the evidence. Preserving one does not automatically repair a rollback of another.</p><p class="measure">Do not delete the journal, reset the group or allocate a new publication identity to make an uncertain result go away.</p></div><div class="guide-note"><h3>Backups need their own procedure</h3><p>The tested cold-restore recipe uses a coordinated, stopped, single-source backup. It is not a general multi-source backup or failover guarantee.</p><a href="https://github.com/sproates/zooglass/blob/main/adapters/kafka/README.md#coordinated-cold-restore">Read the bounded cold-restore recipe</a></div></div>
+</section>
+<section class="closing"><h2>See recovery happen</h2><p>The order walkthrough holds a real committed receipt, terminates the adapter and restarts ZooGlass using the same SQLite file. It checks identical-byte replay, duplicate recognition and the eventual Kafka checkpoint.</p><a href="integrations-kafka.html#try-example">Run the recovery walkthrough</a></section>
