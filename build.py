@@ -13,6 +13,9 @@ PAGES = {
     "behaviours.html": "Behaviours",
     "architecture.html": "Architecture",
     "demonstrations.html": "Demonstrations",
+    "integrations.html": "Integrations",
+    "integrations-kafka.html": "Connect Kafka",
+    "integrations-recovery.html": "Kafka recovery",
     "verification.html": "Verification",
     "verification-timeline.html": "Deterministic timeline simulator",
     "verification-evidence.html": "Runtime evidence",
@@ -22,6 +25,9 @@ PAGES = {
 
 
 DESCRIPTIONS = {
+    "integrations.html": "Connect Kafka to ZooGlass: combine order, payment and delivery events into live views, with explicit receipts and recovery.",
+    "integrations-kafka.html": "A practical path to connecting Kafka to ZooGlass, from the three-source example to your first partial and complete order views.",
+    "integrations-recovery.html": "Understand Kafka adapter recovery: lost receipts, saved publication identity, checkpoints and explicit handling of held input.",
     "verification-timeline.html": "Understand Workbench deterministic timeline simulation, supported scenarios, repeatability guarantees and qualification evidence.",
     "verification-evidence.html": "Explore ZooGlass service, recovery, process crash and access-control evidence.",
     "demonstrations-orders.html": "Watch independent order, payment, stock and courier reports become configured ZooGlass views.",
@@ -72,9 +78,9 @@ def build(output, base):
     for filename, name in PAGES.items():
         links = []
         for target, label in PAGES.items():
-            if target.startswith(("demonstrations-", "verification-")):
+            if target.startswith(("demonstrations-", "verification-", "integrations-")):
                 continue
-            current = ' aria-current="page"' if target == filename or (target == "demonstrations.html" and filename.startswith("demonstrations-")) or (target == "verification.html" and filename.startswith("verification-")) else ""
+            current = ' aria-current="page"' if target == filename or (target == "demonstrations.html" and filename.startswith("demonstrations-")) or (target == "verification.html" and filename.startswith("verification-")) or (target == "integrations.html" and filename.startswith("integrations-")) else ""
             href = "./" if target == "index.html" else target
             links.append(f'<a href="{href}"{current}>{label}</a>')
         canonical = base if filename == "index.html" else base + filename
