@@ -16,6 +16,7 @@ PAGES = {
     "integrations.html": "Integrations",
     "integrations-kafka.html": "Connect Kafka",
     "integrations-recovery.html": "Kafka recovery",
+    "integrations-embedded.html": "Embed ZooGlass in Java",
     "verification.html": "Verification",
     "verification-timeline.html": "Deterministic timeline simulator",
     "verification-evidence.html": "Runtime evidence",
@@ -25,6 +26,7 @@ PAGES = {
 
 
 DESCRIPTIONS = {
+    "integrations-embedded.html": "Use ZooGlass embedded 0.1.0 in a Java 25 application. Add the Maven dependency, publish events and read maintained views with memory or local SQLite storage.",
     "integrations.html": "Connect Kafka to ZooGlass: combine order, payment and delivery events into live views, with explicit receipts and recovery.",
     "integrations-kafka.html": "A practical path to connecting Kafka to ZooGlass, from the three-source example to your first partial and complete order views.",
     "integrations-recovery.html": "Understand Kafka adapter recovery: lost receipts, saved publication identity, checkpoints and explicit handling of held input.",
@@ -34,7 +36,7 @@ DESCRIPTIONS = {
     "demonstrations-sports.html": "Watch goal corrections and withdrawals produce different Sports views from one match feed.",
     "behaviours.html": "Configure late events, retries, source priority, freshness and corrected totals. Check and explain settings offline, and reuse explicit local templates.",
     "verification.html": "Workbench is a deterministic timeline simulator for ZooGlass. Control virtual time, test the real runtime and replay evidence alongside real-service and crash checks.",
-    "index.html": "Maintain live views from independent events with ZooGlass. Verify runtime behaviour with Workbench, its deterministic timeline simulator.",
+    "index.html": "Maintain live views with ZooGlass as a service or embedded Java library. Verify runtime behaviour with Workbench, its deterministic timeline simulator.",
     "architecture.html": "See where ZooGlass fits between event sources and applications, how events contribute to fields, and how subscribers receive snapshots and updates.",
     "demonstrations.html": "Explore Fleet, Orders and Sports screen recordings: late reports, independent sources and corrected facts through ZooGlass.",
 }

@@ -5,7 +5,13 @@
   <a href="integrations.html" aria-current="page">Kafka overview</a>
   <a href="integrations-kafka.html">Get connected</a>
   <a href="integrations-recovery.html">Handle interruptions</a>
+  <a href="integrations-embedded.html">Embed in Java</a>
 </nav>
+<aside class="guide-note">
+  <h2>Want ZooGlass inside your application?</h2>
+  <p>The Java library runs the reconciliation runtime in your process. Your application supplies events through its API and owns the runtime lifecycle. The Kafka and RabbitMQ adapters on this site connect to the standalone service.</p>
+  <a href="integrations-embedded.html">Explore embedded Java →</a>
+</aside>
 <section class="chapter guide-opening">
   <div class="two-column">
     <div>
@@ -39,6 +45,6 @@
 </section>
 <section class="closing" id="supported-profile">
   <h2>A clear starting point</h2>
-  <p>This Kafka adapter supports a fixed set of topics and partitions, one active owner, and a local disk journal with explicit limits. It does not provide automatic cross-machine adapter failover or unlimited replay. RabbitMQ input is the next planned adapter.</p>
+  <p>This Kafka adapter supports a fixed set of topics and partitions, one active owner, and a local disk journal with explicit limits. It does not provide automatic cross-machine adapter failover or unlimited replay. RabbitMQ input is also available, with its own acknowledgement and recovery contract. See the <a href="https://github.com/sproates/zooglass/tree/main/adapters/rabbitmq">RabbitMQ integration guide</a>.</p>
   <div class="guide-links"><a href="integrations-kafka.html#before-you-start">Check what you need</a><a href="https://github.com/sproates/zooglass/blob/main/adapters/kafka/README.md">Full operating contract on GitHub</a></div>
 </section>
