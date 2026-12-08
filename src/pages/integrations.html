@@ -1,50 +1,46 @@
 <p class="eyebrow">From events to a shared picture</p>
 <h1>Connect your sources.</h1>
-<p class="page-intro">Orders in one place. Payments in another. Deliveries somewhere else. Bring their events together in a view your application can use.</p>
+<p class="page-intro">Orders in one place. Payments in another. Bring their events together in a view your application can use.</p>
 <nav class="demo-navigation" aria-label="Integration guide">
-  <a href="integrations.html" aria-current="page">Kafka overview</a>
-  <a href="integrations-kafka.html">Get connected</a>
-  <a href="integrations-recovery.html">Handle interruptions</a>
+  <a href="integrations.html" aria-current="page">Overview</a>
+  <a href="integrations-kafka.html">Kafka</a>
+  <a href="integrations-recovery.html">Kafka recovery</a>
+  <a href="integrations-rabbitmq.html">RabbitMQ</a>
   <a href="integrations-embedded.html">Embed in Java</a>
 </nav>
-<aside class="guide-note">
-  <h2>Want ZooGlass inside your application?</h2>
-  <p>The Java library runs the reconciliation runtime in your process. Your application supplies events through its API and owns the runtime lifecycle. The Kafka and RabbitMQ adapters on this site connect to the standalone service.</p>
-  <a href="integrations-embedded.html">Explore embedded Java →</a>
-</aside>
+<section class="chapter">
+  <h2>Choose where the events come from</h2>
+  <div class="three-column">
+    <article><h3>Kafka</h3><p>Read records from a fixed set of topics and partitions. The adapter saves publications locally and advances its Kafka position after the required durable acceptance is confirmed.</p><a href="integrations-kafka.html">Connect Kafka →</a></article>
+    <article><h3>RabbitMQ</h3><p>Consume messages from a dedicated quorum queue. The adapter keeps a local journal and acknowledges a delivery only after saving the required durable ZooGlass receipt.</p><a href="integrations-rabbitmq.html">Connect RabbitMQ →</a></article>
+    <article><h3>Your Java application</h3><p>Run ZooGlass inside your application and publish events through its Java API. Your application owns intake, acknowledgement and the runtime lifecycle.</p><a href="integrations-embedded.html">Use the embedded library →</a></article>
+  </div>
+  <p class="measure">The broker adapters connect to the standalone ZooGlass service. Embedding is a separate deployment choice, not a mode of those adapters.</p>
+</section>
 <section class="chapter guide-opening">
   <div class="two-column">
     <div>
-      <p class="guide-label">Available now · Kafka input</p>
-      <h2>Keep the facts in Kafka.<br>Let ZooGlass build the view.</h2>
-      <p class="measure">The adapter reads your Kafka records and sends them to ZooGlass. You choose how each source contributes to a field. ZooGlass maintains the resulting view and makes it available to your application.</p>
-      <a class="guide-button" href="integrations-kafka.html">Start with the order example</a>
+      <h2>Different brokers.<br>One order view.</h2>
+      <p class="measure">Kafka can supply the order while RabbitMQ supplies its payment. Each contributes to a different field in the same ZooGlass view, with its own publication identity and recovery state.</p>
+      <p class="measure">The mixed-source example shows partial and ready views, a refund update, payment freshness and independent adapter interruptions.</p>
+      <a class="guide-button" href="integrations-rabbitmq.html#mixed-example">Explore the mixed-source example</a>
     </div>
-    <div class="integration-flow" aria-label="Orders, payments and deliveries flow through the Kafka adapter into a ZooGlass order view">
-      <div class="source-tags"><span>Orders</span><span>Payments</span><span>Deliveries</span></div>
+    <div class="integration-flow" aria-label="Kafka orders and RabbitMQ payments contribute to one ZooGlass order view">
+      <div class="source-tags"><span>Kafka orders</span><span>RabbitMQ payments</span></div>
       <div class="flow-connector" aria-hidden="true"></div>
-      <div class="flow-stage"><strong>Kafka input adapter</strong><span>Save the input. Deliver it. Confirm the receipt.</span></div>
+      <div class="flow-stage"><strong>Separate adapters and journals</strong><span>Save each publication. Confirm its required contribution.</span></div>
       <div class="flow-connector" aria-hidden="true"></div>
-      <div class="flow-stage flow-result"><strong>One order view in ZooGlass</strong><span>Order placed · Payment received · Delivery packed</span></div>
+      <div class="flow-stage flow-result"><strong>One order view in ZooGlass</strong><span>Order placed · Payment received</span></div>
     </div>
   </div>
 </section>
 <section class="chapter">
-  <h2>What your application gets</h2>
-  <div class="three-column">
-    <article><h3>A useful view before every source arrives</h3><p>Show the order as soon as it is known. The example publishes partial views and identifies the missing payment or delivery contribution.</p></article>
-    <article><h3>Freshness you can see</h3><p>A delivery report can become stale without disappearing. Your application can distinguish “we have a value” from “we have heard from this source recently”.</p></article>
-    <article><h3>A defined way back after interruption</h3><p>The adapter keeps the original publication on disk. If a reply is lost, it retries that saved publication instead of inventing a new update.</p></article>
-  </div>
+  <h2>Acceptance and completeness are different questions</h2>
+  <p class="measure">A payment contribution can be accepted while the order is still missing. Each adapter checks its required field; the view separately reports which contributions are present and whether any are stale. Your configuration decides whether to publish partial data or wait.</p>
+  <p class="measure">The adapters retain the original publication so an uncertain result can be retried with the same identity. Neither an ordinary network send nor a broker publisher confirm proves that ZooGlass accepted it.</p>
 </section>
-<section class="chapter">
-  <div class="two-column">
-    <div><h2>When does Kafka move on?</h2><p class="measure">After ZooGlass confirms durable acceptance for the configured target field, the adapter saves that receipt and advances its Kafka position. Merely sending a record is not enough.</p></div>
-    <div class="guide-note"><h3>One contribution can succeed while the view is still partial</h3><p>An accepted payment does not have to wait for a delivery report. The adapter confirms its own required field; the view separately describes which contributions are present.</p><a href="integrations-recovery.html">Understand receipts and recovery</a></div>
-  </div>
-</section>
-<section class="closing" id="supported-profile">
-  <h2>A clear starting point</h2>
-  <p>This Kafka adapter supports a fixed set of topics and partitions, one active owner, and a local disk journal with explicit limits. It does not provide automatic cross-machine adapter failover or unlimited replay. RabbitMQ input is also available, with its own acknowledgement and recovery contract. See the <a href="https://github.com/sproates/zooglass/tree/main/adapters/rabbitmq">RabbitMQ integration guide</a>.</p>
-  <div class="guide-links"><a href="integrations-kafka.html#before-you-start">Check what you need</a><a href="https://github.com/sproates/zooglass/blob/main/adapters/kafka/README.md">Full operating contract on GitHub</a></div>
+<section class="closing">
+  <h2>Start with a supported profile</h2>
+  <p>Both broker adapters use one active owner, a local durable journal and explicit capacity limits. Their guides describe supported broker versions, security, provisioning and recovery. They do not promise automatic adapter failover or unlimited replay.</p>
+  <div class="guide-links"><a href="integrations-kafka.html#before-you-start">Kafka requirements</a><a href="integrations-rabbitmq.html#before-you-start">RabbitMQ requirements</a><a href="integrations-embedded.html#supported-profile">Embedded Java scope</a></div>
 </section>

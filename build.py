@@ -15,6 +15,7 @@ PAGES = {
     "demonstrations.html": "Demonstrations",
     "integrations.html": "Integrations",
     "integrations-kafka.html": "Connect Kafka",
+    "integrations-rabbitmq.html": "Connect RabbitMQ",
     "integrations-recovery.html": "Kafka recovery",
     "integrations-embedded.html": "Embed ZooGlass in Java",
     "verification.html": "Verification",
@@ -27,7 +28,8 @@ PAGES = {
 
 DESCRIPTIONS = {
     "integrations-embedded.html": "Use ZooGlass embedded 0.1.0 in a Java 25 application. Add the Maven dependency, publish events and read maintained views with memory or local SQLite storage.",
-    "integrations.html": "Connect Kafka to ZooGlass: combine order, payment and delivery events into live views, with explicit receipts and recovery.",
+    "integrations.html": "Connect Kafka and RabbitMQ to ZooGlass, or embed the Java library. Combine independent sources into maintained views with explicit recovery contracts.",
+    "integrations-rabbitmq.html": "Connect RabbitMQ to ZooGlass: message mapping, durable receipts, acknowledgements and recovery, with a mixed Kafka orders and RabbitMQ payments example.",
     "integrations-kafka.html": "A practical path to connecting Kafka to ZooGlass, from the three-source example to your first partial and complete order views.",
     "integrations-recovery.html": "Understand Kafka adapter recovery: lost receipts, saved publication identity, checkpoints and explicit handling of held input.",
     "verification-timeline.html": "Understand Workbench deterministic timeline simulation, supported scenarios, repeatability guarantees and qualification evidence.",

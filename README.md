@@ -1,6 +1,6 @@
 # ZooGlass website
 
-Run `python3 build.py` to generate the thirteen-page Folio site in `dist/` for
+Run `python3 build.py` to generate the fourteen-page Folio site in `dist/` for
 zooglass.io. Editable pages, layout, footer and styles live in `src/`.
 
 The Demonstrations section uses ordinary page links to switch between Fleet,
@@ -47,10 +47,11 @@ JSON-LD. The 1200×630 `src/share.png` supplies the shared preview image. The bu
 emits a sitemap and robots.txt. These are hints: search engines and messaging
 apps choose what to display and may cache earlier previews.
 
-The Integrations section provides a reader-first Kafka overview, setup path and
-recovery guide. Repository configuration and detailed operating contracts remain
-the technical reference. Keep the supported Kafka profile aligned with the core
-adapter guide. RabbitMQ input is also delivered; its operating guide is linked from the overview.
-The embedded Java guide describes published 0.1.0, with Maven setup, an API example
-and explicit differences from standalone deployment. Website changes require owner
+The Integrations overview presents Kafka and RabbitMQ input adapters alongside the
+separate embedded Java deployment option. Kafka has setup and recovery guides;
+RabbitMQ covers provisioning, acknowledgements, journal recovery and the mixed-source
+order example. Repository commands and detailed operating contracts remain the
+technical reference. The embedded guide describes published 0.1.0, with Maven setup,
+a runnable example and explicit differences from standalone deployment.
+Keep supported profiles aligned with the core guides. Website changes require owner
 preview before publication.
