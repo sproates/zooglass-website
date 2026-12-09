@@ -1,0 +1,74 @@
+<p class="eyebrow">RabbitMQ integration guide</p>
+<h1>From queued messages<br>to maintained views.</h1>
+<p class="page-intro">Let RabbitMQ deliver the message. Let ZooGlass maintain its contribution to the view. The adapter keeps the evidence needed between those two steps.</p>
+<nav class="demo-navigation" aria-label="Integration guide">
+  <a href="integrations.html">Overview</a>
+  <a href="integrations-kafka.html">Kafka</a>
+  <a href="integrations-recovery.html">Kafka recovery</a>
+  <a href="integrations-rabbitmq.html" aria-current="page">RabbitMQ</a>
+  <a href="integrations-embedded.html">Embed in Java</a>
+</nav>
+<div class="guide-layout">
+  <aside class="guide-contents" aria-label="On this page"><strong>On this page</strong><a href="#before-you-start">Before you start</a><a href="#connect">Connect a queue</a><a href="#acknowledgements">When a message is acknowledged</a><a href="#recovery">Handle interruptions</a><a href="#mixed-example">Kafka and RabbitMQ together</a></aside>
+  <div class="guide-body">
+    <section class="guide-section" id="before-you-start">
+      <h2>Before you start</h2>
+      <p>The supported profile uses RabbitMQ 4.4.1, one dedicated quorum queue and one adapter owner with a local SQLite journal. ZooGlass runs separately with durable SQLite storage. Run the adapter beside the service's loopback-only protected operator endpoint.</p>
+      <p>The journal and the ZooGlass database are separate recovery state. Keep both, along with the broker history they refer to.</p>
+      <details><summary>Preparation and broker requirements</summary><div>
+        <p>Adapter preparation needs Java 25 and Python 3.9+. The mixed-source walkthrough also needs Node.js 26, OpenSSL, Docker, prepared Kafka and RabbitMQ images, both prepared adapters and a prepared ZooGlass JAR. Test commands do not build or download these for you.</p>
+        <p>Provision a durable direct exchange, dedicated quorum queue and exact routing keys. The supported queue has finite message and byte limits, reject-publish overflow, explicit unlimited delivery attempts and an acknowledgement timeout. Extra policies and unsupported arguments are refused.</p>
+        <p>TLS verifies the CA and hostname on both AMQP and management HTTPS. The plaintext development profile is restricted to 127.0.0.1. Supply credentials through the environment, not configuration files. The adapter checks existing topology; it does not create queues, bindings or permissions.</p>
+        <a href="https://github.com/sproates/zooglass/blob/main/adapters/rabbitmq/README.md#broker-admission-and-operator-commands">Exact provisioning, security and preparation requirements</a>
+      </div></details>
+    </section>
+    <section class="guide-section" id="connect">
+      <h2>Connect a queue</h2>
+      <ol class="guide-steps">
+        <li><h3>Define the contribution</h3><p>Choose a source ID, epoch, event type and required target field. Provision that view on the durable ZooGlass target before starting intake.</p></li>
+        <li><h3>Configure the adapter</h3><p>Record the broker endpoints, expected cluster name, vhost, exchange, queue and routing keys. Set finite journal limits and replace the example's CA fingerprint and continuity declarations with your own.</p><a href="https://github.com/sproates/zooglass/blob/main/adapters/rabbitmq/examples/input.json">Adapter configuration example</a></li>
+        <li><h3>Initialise once, then keep the journal</h3><p>Use <code>init</code> with a new journal and confirm the queue and target continuity declarations. These are operator assessments of retained history, not something a matching hostname can prove. Later runs reuse that journal.</p></li>
+        <li><h3>Send a persistent message and run intake</h3><p>Publish through your AMQP producer using the configured routing key, mandatory routing and publisher confirms. Omit priority and expiration. Run the adapter for a finite delivery count, then inspect its status and the ZooGlass view.</p><a href="https://github.com/sproates/zooglass/blob/main/adapters/rabbitmq/README.md#broker-admission-and-operator-commands">Initialise, run and inspect commands</a></li>
+      </ol>
+      <p>A payment message might contain:</p>
+      <pre tabindex="0" aria-label="RabbitMQ payment message"><code>{
+  "entityId": "order-42",
+  "revision": 7,
+  "payload": {"status": "paid"}
+}</code></pre>
+      <p>The producer supplies the entity ID and revision. Source identity and target mapping come from adapter configuration. Keep the original message bytes unchanged when retrying: different bytes under a retained identity stop intake, even if the JSON means the same thing.</p>
+    </section>
+    <section class="guide-section" id="acknowledgements">
+      <h2>When is a message acknowledged?</h2>
+      <ol class="guide-steps">
+        <li><h3>Save the input</h3><p>The adapter journals the original publication and required targets before sending anything to ZooGlass.</p></li>
+        <li><h3>Confirm the contribution</h3><p>It requires a correlated durable ZooGlass receipt with accepted evidence for every configured required target. Memory-only acceptance or an incomplete receipt cannot authorise acknowledgement.</p></li>
+        <li><h3>Save the result, then acknowledge</h3><p>The adapter saves the resolved receipt before acknowledging the captured delivery on its original RabbitMQ channel.</p></li>
+      </ol>
+      <p class="guide-boundary">A producer's publisher confirm means the broker accepted its publication, not that ZooGlass accepted the contribution. A successful acknowledgement call also does not provide an acknowledgement receipt from the broker. Connection loss can leave that outcome uncertain.</p>
+    </section>
+    <section class="guide-section" id="recovery">
+      <h2>Handle interruptions without inventing a new update</h2>
+      <p>On restart, the adapter resolves saved pending work before subscribing for new input. If ZooGlass committed but its reply was lost, recovery sends the original publication again. A matching resolved redelivery uses retained evidence without republishing.</p>
+      <p>Use offline <code>status</code> to inspect a journal. Held work requires investigation and explicit <code>retry</code>. An intake stop requires reconciliation and <code>resume</code>; resuming does not release held work. If both exist, reconcile the stop first.</p>
+      <p class="guide-boundary">An acknowledged RabbitMQ message is no longer available for replay from that queue. Restoring only an older ZooGlass database can lose a contribution while the adapter's journal still records success. Stop intake and reconcile the complete recovery set before restoring state.</p>
+      <p>This profile does not qualify broker HA, cross-host adapter failover, automatic journal pruning or arbitrary queue and journal rewinds. Intake and retained evidence have explicit bounds.</p>
+      <a href="https://github.com/sproates/zooglass/blob/main/adapters/rabbitmq/README.md#durable-evidence-and-recovery">Full recovery contract →</a>
+    </section>
+    <section class="guide-section" id="mixed-example">
+      <h2>Kafka orders. RabbitMQ payments.</h2>
+      <p>The mixed-source example gives each adapter a different field in one order view. Either source can arrive first. Kafka uses its partition position; RabbitMQ uses the producer's revision. There is no shared broker checkpoint.</p>
+      <div class="view-progression">
+        <article><p class="guide-label">Order arrives</p><h3>Partial</h3><p>The order is placed. Its payment contribution is missing.</p></article>
+        <article><p class="guide-label">Payment arrives</p><h3>Ready</h3><p>The order and payment are both present. A later payment revision can report a refund.</p></article>
+        <article><p class="guide-label">Payment goes quiet</p><h3>Stale</h3><p>After 15 seconds in this example, the payment remains visible but is marked stale. The view can still be ready.</p></article>
+      </div>
+      <p>After completing the preparation above, run the automated walkthrough from the repository root:</p>
+      <pre tabindex="0" aria-label="Run the mixed-source walkthrough"><code>cd workbench
+npm ci
+npm run test:mixed</code></pre>
+      <p>This creates isolated broker and service fixtures, checks the expected views and exercises lost receipts and independent adapter restarts. It uses real adapters and prepared artifacts. It is a qualification test, not a permanently running demo.</p>
+      <div class="guide-links"><a href="https://github.com/sproates/zooglass/blob/main/examples/mixed-orders/README.md">Configuration and manual walkthrough</a><a href="https://github.com/sproates/zooglass/blob/main/examples/mixed-orders/support.md">Supported profile and recovery limits</a></div>
+    </section>
+  </div>
+</div>

@@ -1,0 +1,138 @@
+<p class="eyebrow">ZooGlass inside your application</p>
+<h1>Maintain views.<br>Keep your own process.</h1>
+<p class="page-intro">Your Java application can use ZooGlass directly. Give it events and a configuration; let the runtime maintain the view while your application gets on with its work.</p>
+<nav class="demo-navigation" aria-label="Integration guide">
+  <a href="integrations.html">Overview</a>
+  <a href="integrations-kafka.html">Kafka</a>
+  <a href="integrations-recovery.html">Kafka recovery</a>
+  <a href="integrations-rabbitmq.html">RabbitMQ</a>
+  <a href="integrations-embedded.html" aria-current="page">Embed in Java</a>
+</nav>
+<section class="chapter">
+  <div class="two-column">
+    <div>
+      <p class="guide-label">Available now · Java 25 · Version 0.1.0</p>
+      <h2>The same runtime, called from Java</h2>
+      <p>Embedding gives reconciliation a home inside an existing application. There is no separate ZooGlass server to deploy and no WebSocket connection between your code and the runtime.</p>
+      <p>Your application opens the runtime, publishes events and reads snapshots or consumes bounded pull subscriptions. ZooGlass applies the configured update, publication and freshness rules.</p>
+    </div>
+    <div class="guide-note">
+      <h3>When should it be a separate service?</h3>
+      <p>Use standalone deployment when you need process isolation, independently managed availability or protected access for multiple clients. The embedded library assumes one trusted application owns the runtime and its storage.</p>
+      <a href="architecture.html">Explore standalone deployment →</a>
+    </div>
+  </div>
+</section>
+<section class="chapter guide-section" id="start">
+  <h2>Add the dependency</h2>
+  <p class="measure">Use Java 25 and add this dependency to your Maven project. Version 0.1.0 is on Maven Central; no extra repository or local ZooGlass build is needed.</p>
+  <pre><code>&lt;dependency&gt;
+  &lt;groupId&gt;io.zooglass&lt;/groupId&gt;
+  &lt;artifactId&gt;zooglass-embedded&lt;/artifactId&gt;
+  &lt;version&gt;0.1.0&lt;/version&gt;
+&lt;/dependency&gt;</code></pre>
+  <div class="guide-links">
+    <a href="https://central.sonatype.com/artifact/io.zooglass/zooglass-embedded/0.1.0">View the package on Maven Central</a>
+    <a href="https://github.com/sproates/zooglass/blob/main/zooglass/embedded/README.md">API and lifecycle guide</a>
+  </div>
+</section>
+<section class="chapter guide-section" id="example">
+  <h2>An order and a payment become one view</h2>
+  <p class="measure">Suppose the order and payment arrive separately. Configure a summary with an order field and a payment field, and require both contributions before publishing its data.</p>
+  <p class="measure">The calls below are the core of the runnable example. <code>configuration</code>, <code>order</code> and <code>payment</code> are JSON strings defined in the full program linked below.</p>
+  <pre><code>import io.zooglass.embedded.EmbeddedOptions;
+import io.zooglass.embedded.EmbeddedRuntime;
+
+try (var runtime = EmbeddedRuntime.open(
+        configuration, EmbeddedOptions.memory(1))) {
+    var orderReceipt = runtime.publish(order);
+    var waiting = runtime.snapshot("summary", "order-100");
+
+    var paymentReceipt = runtime.publish(payment);
+    var ready = runtime.snapshot("summary", "order-100");
+}</code></pre>
+  <div class="two-column">
+    <div><h3>After the order</h3><p>The snapshot reports <code>waiting</code> and identifies the missing payment contribution. Its data remains empty because this configuration requires both fields.</p></div>
+    <div><h3>After the payment</h3><p>The snapshot reports <code>ready</code> and contains the order and payment data. This means both configured contributions are present; it does not verify the payment or complete a business transaction.</p></div>
+  </div>
+  <p class="measure">Inspect the publication receipts, including target and field outcomes, before acknowledging upstream input. A receipt describes how input was handled; a snapshot describes the resulting view. In-memory acceptance is not a durable commit.</p>
+
+  <details id="full-example">
+    <summary class="guide-button">Open the complete program and run instructions</summary>
+    <p>Save this as <code>QuickStart.java</code> beside your Maven project's <code>pom.xml</code>, with the dependency above. This example uses memory and creates no database file.</p>
+    <pre><code>import io.zooglass.embedded.EmbeddedOptions;
+import io.zooglass.embedded.EmbeddedRuntime;
+
+public class QuickStart {
+    public static void main(String[] args) {
+        String configuration = &quot;&quot;&quot;
+                {
+                  &quot;contractVersion&quot;: 2,
+                  &quot;storage&quot;: &quot;memory&quot;,
+                  &quot;maxStreams&quot;: 16,
+                  &quot;identityWindow&quot;: 32,
+                  &quot;maxHistoryEntries&quot;: 8,
+                  &quot;delivery&quot;: {
+                    &quot;slowClient&quot;: &quot;disconnectOnOverflow&quot;,
+                    &quot;maxQueuedMessages&quot;: 8,
+                    &quot;maxQueuedBytes&quot;: 65536
+                  },
+                  &quot;sources&quot;: [
+                    {&quot;id&quot;: &quot;orders&quot;, &quot;epoch&quot;: &quot;example-1&quot;},
+                    {&quot;id&quot;: &quot;payments&quot;, &quot;epoch&quot;: &quot;example-1&quot;}
+                  ],
+                  &quot;views&quot;: [{
+                    &quot;id&quot;: &quot;summary&quot;,
+                    &quot;publication&quot;: {
+                      &quot;mode&quot;: &quot;requireContributions&quot;,
+                      &quot;fields&quot;: [&quot;order&quot;, &quot;payment&quot;],
+                      &quot;maxPendingEntities&quot;: 8
+                    },
+                    &quot;fields&quot;: {
+                      &quot;order&quot;: {&quot;sourceId&quot;: &quot;orders&quot;, &quot;type&quot;: &quot;order&quot;, &quot;mode&quot;: &quot;latestBySequence&quot;},
+                      &quot;payment&quot;: {&quot;sourceId&quot;: &quot;payments&quot;, &quot;type&quot;: &quot;payment&quot;, &quot;mode&quot;: &quot;latestBySequence&quot;}
+                    }
+                  }]
+                }
+                &quot;&quot;&quot;;
+        String order = &quot;&quot;&quot;
+                {&quot;sourceId&quot;:&quot;orders&quot;,&quot;epoch&quot;:&quot;example-1&quot;,&quot;sourceEntityId&quot;:&quot;order-100&quot;,
+                 &quot;publicationSequence&quot;:1,&quot;type&quot;:&quot;order&quot;,&quot;payload&quot;:{&quot;total&quot;:19.95}}
+                &quot;&quot;&quot;;
+        String payment = &quot;&quot;&quot;
+                {&quot;sourceId&quot;:&quot;payments&quot;,&quot;epoch&quot;:&quot;example-1&quot;,&quot;sourceEntityId&quot;:&quot;order-100&quot;,
+                 &quot;publicationSequence&quot;:1,&quot;type&quot;:&quot;payment&quot;,&quot;payload&quot;:{&quot;paid&quot;:19.95}}
+                &quot;&quot;&quot;;
+
+        try (var runtime = EmbeddedRuntime.open(configuration, EmbeddedOptions.memory(1))) {
+            System.out.println(&quot;Order receipt: &quot; + runtime.publish(order));
+            System.out.println(&quot;After order: &quot; + runtime.snapshot(&quot;summary&quot;, &quot;order-100&quot;).orElseThrow().json());
+            System.out.println(&quot;Payment receipt: &quot; + runtime.publish(payment));
+            System.out.println(&quot;After payment: &quot; + runtime.snapshot(&quot;summary&quot;, &quot;order-100&quot;).orElseThrow().json());
+        }
+    }
+}</code></pre>
+    <p>From that directory, resolve the dependencies and run with Java 25:</p>
+    <pre><code>mvn dependency:copy-dependencies -DincludeScope=runtime -DoutputDirectory=lib
+java --class-path "lib/*" QuickStart.java</code></pre>
+    <p>The program prints receipts and full snapshot envelopes. After the payment, the snapshot's data contains <code>{"order":{"total":19.95},"payment":{"paid":19.95}}</code>. This is the example shipped with version 0.1.0.</p>
+  </details>
+</section>
+<section class="chapter">
+  <h2>Choose what survives a restart</h2>
+  <div class="two-column">
+    <div><h3>Memory</h3><p>Start without a database file. State disappears when the runtime closes, making this a useful place to learn the API and run temporary workloads.</p></div>
+    <div><h3>Local SQLite</h3><p>Persist state and recover it when the application reopens the runtime. One owner has exclusive access to the local store. This does not make ZooGlass part of your application's database transaction.</p><p>SQLite uses native code. Follow the library's setup and backup guidance, including the Java native-access option.</p></div>
+  </div>
+  <a href="https://github.com/sproates/zooglass/blob/main/zooglass/embedded/README.md">Storage, subscriptions and lifecycle guide →</a>
+</section>
+<section class="closing" id="supported-profile">
+  <h2>A published library with an explicit scope</h2>
+  <p>Version 0.1.0 supports static expanded configuration, ordinary and fact fields, tracked and untracked sources, progress and retirement controls, freshness, and bounded pull subscriptions. The supported Java API is <code>io.zooglass.embedded</code>.</p>
+  <p>The embedded profile does not support PostgreSQL or HA, protected access, coalescing, dynamic views, callbacks or JPMS. Arbitrary dependency overrides are not qualified. It is a pre-1.0 library; check the release policy before changing versions.</p>
+  <div class="guide-links">
+    <a href="https://github.com/sproates/zooglass/releases/tag/embedded-v0.1.0">Release notes and verified artifacts</a>
+    <a href="https://github.com/sproates/zooglass/blob/main/zooglass/embedded/qualification.md">Qualification evidence</a>
+    <a href="https://github.com/sproates/zooglass/blob/main/docs/design/embedded-release.md">Compatibility and upgrade policy</a>
+  </div>
+</section>
