@@ -82,6 +82,12 @@ const base = process.env.PREVIEW_URL || 'http://127.0.0.1:8051';
     assert.ok(!(await page.locator('main').innerText()).includes('still shows the 0.1.0 setup example'));
     await page.goto(base + '/documentation/0.1.3/embedded/getting-started/');
     assert.ok((await page.locator('main').innerText()).includes('still shows the 0.1.0 setup example'));
+    await page.goto(base + '/documentation/0.1.4/embedded/configuration/');
+    assert.ok(!(await page.locator('main').innerText()).includes('embedded configuration guide is still being completed'));
+    await page.getByRole('navigation', { name: 'Guide chapters' }).getByRole('link', { name: 'Choose a configuration profile' }).click();
+    assert.ok(page.url().endsWith('/embedded/configuration-profiles/'));
+    await page.goto(base + '/documentation/0.1.3/embedded/configuration/');
+    assert.ok((await page.locator('main').innerText()).includes('embedded configuration guide is still being completed'));
     assert.deepEqual(failures, []);
     console.log('Passed API search/member anchor, guide search, phone width, keyboard and no-JavaScript switching');
   } finally {

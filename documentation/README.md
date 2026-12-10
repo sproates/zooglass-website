@@ -43,8 +43,9 @@ load after generated styles and preserve search, links and member anchors.
 The 0.1.3 embedded and unpublished 0.1.4 combined editions are **seed previews**.
 The historical 0.1.3 seed retains a recipe targeting 0.1.0 and is labelled accordingly.
 The 0.1.4 embedded manual replaces that recipe with a candidate-specific walkthrough,
-lifecycle, subscriptions and controls. Shared configuration material still needs its
-embedded-applicability audit.
+lifecycle, subscriptions, controls and an HTTP snapshot application. Its shared
+configuration reference now includes an explicit service/embedded/HA profile guide.
+The historical seed still needs that applicability audit.
 Original Javadoc bytes and version-specific APIs remain independently pinned.
 The earlier 0.1.0–0.1.2 guides are explicitly not prepared.
 
