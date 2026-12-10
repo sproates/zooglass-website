@@ -41,8 +41,10 @@ the deployment manifest rather than the reading interface. API theme overrides
 load after generated styles and preserve search, links and member anchors.
 
 The 0.1.3 embedded and unpublished 0.1.4 combined editions are **seed previews**.
-The retained getting-started recipe still targets 0.1.0 and is labelled accordingly;
-shared configuration material still needs its embedded-applicability audit.
+The historical 0.1.3 seed retains a recipe targeting 0.1.0 and is labelled accordingly.
+The 0.1.4 embedded manual replaces that recipe with a candidate-specific walkthrough,
+lifecycle, subscriptions and controls. Shared configuration material still needs its
+embedded-applicability audit.
 Original Javadoc bytes and version-specific APIs remain independently pinned.
 The earlier 0.1.0–0.1.2 guides are explicitly not prepared.
 

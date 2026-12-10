@@ -78,7 +78,7 @@ def build(output, base, config):
                 html, toc = render_guide(edition, topic)
                 caveat = ('<p class="doc-note">Some settings below apply only to the standalone service. '
                           'The embedded configuration guide is still being completed.</p>' if topic['id'] == 'configuration' else '')
-                if topic['profile'] == 'embedded' and topic['id'] == 'getting-started':
+                if topic['source'] == 'zooglass/embedded/integration-guide.md':
                     caveat += '<p class="doc-note">This draft still shows the 0.1.0 setup example. It will be updated for this version before publication.</p>'
                 previous = f'<a rel="prev" href="{topic_url(edition,topics[index-1])}">← {escape(topics[index-1]["title"])}</a>' if index else ''
                 following = f'<a rel="next" href="{topic_url(edition,topics[index+1])}">{escape(topics[index+1]["title"])} →</a>' if index + 1 < len(topics) else ''

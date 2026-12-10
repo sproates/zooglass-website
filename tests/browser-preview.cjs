@@ -78,6 +78,10 @@ const base = process.env.PREVIEW_URL || 'http://127.0.0.1:8051';
       await page.getByRole('navigation', { name: 'Documentation sections' }).getByRole('link', { name: 'Documentation home' }).click();
       assert.ok(page.url().endsWith('/documentation/'));
     }
+    await page.goto(base + '/documentation/0.1.4/embedded/getting-started/');
+    assert.ok(!(await page.locator('main').innerText()).includes('still shows the 0.1.0 setup example'));
+    await page.goto(base + '/documentation/0.1.3/embedded/getting-started/');
+    assert.ok((await page.locator('main').innerText()).includes('still shows the 0.1.0 setup example'));
     assert.deepEqual(failures, []);
     console.log('Passed API search/member anchor, guide search, phone width, keyboard and no-JavaScript switching');
   } finally {
