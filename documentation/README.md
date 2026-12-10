@@ -3,7 +3,7 @@
 This renderer adds numbered guides and locally hosted Javadoc to the existing
 website. Guides use the same Folio page template, header, navigation, palette and
 footer as the product pages. Javadoc receives the same header with isolated styles
-so its generated API layout remains intact. It is opt-in: the ordinary product-site build is unchanged. It currently
+and a matching Folio theme, while its generated API structure and scripts remain intact. It is opt-in: the ordinary product-site build is unchanged. It currently
 accepts incomplete preview editions only, with no latest-complete alias or release
 promotion. Full manuals, historical audits and publication admission follow later.
 
@@ -35,6 +35,11 @@ requests are served together. All documentation HTML has `noindex` metadata;
 non-production builds also disallow crawling in robots.txt. The build does not
 publish, fetch dependencies, rebuild Java or advance any latest pointer.
 
+The version picker uses a bounded, scrollable menu of ordinary HTML links. Profile
+landing pages show one title and clear chapter cards. Release provenance stays in
+the deployment manifest rather than the reading interface. API theme overrides
+load after generated styles and preserve search, links and member anchors.
+
 The 0.1.3 embedded and unpublished 0.1.4 combined editions are **seed previews**.
 The retained getting-started recipe still targets 0.1.0 and is labelled accordingly;
 shared configuration material still needs its embedded-applicability audit.
@@ -57,7 +62,7 @@ The earlier 0.1.0–0.1.2 guides are explicitly not prepared.
   results by profile/version. With JavaScript disabled, the full topic list remains
   navigable. API search uses the original generated Javadoc index.
 - Javadoc keeps its generated links, scripts, search and member anchors. A parsed
-  head/body insertion adds edition navigation and a return-to-guide link without
+  head/body insertion adds the version picker and Service/Embedded/API navigation without
   reserialising the original document. Original Javadoc is retained separately.
 - The deployment manifest records content pins, catalogue hash, renderer source
   and dependency identities, presentation transform and rendered-file hashes.

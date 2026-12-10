@@ -11,6 +11,7 @@ flowchart TD
   build -->|optional preview input| render["documentation/render.py"]
   config["documentation-preview.json"] -->|independent bundle and product pins| bundle["documentation/bundles.py"]
   bundle -->|validated edition content| render
+  render -->|version menu, section navigation and chapter cards| presentation["documentation/presentation.py"]
   render -->|source paths and stable topics| guides["documentation/guides.py"]
   render -->|original API pages and edition header| api["documentation/javadoc.py"]
   guides -->|escaped CommonMark and tables| parser["pinned markdown-it-py"]

@@ -61,6 +61,6 @@ def render(edition, topic):
                     child.attrSet('class', 'source-reference')
             elif child.type == 'image':
                 raise ValueError('Guide images require an explicit asset rendering contract')
-    toc = '<nav class="doc-toc" aria-label="On this page"><h2>On this page</h2><ul>' + ''.join(
-        f'<li><a href="#{anchor}">{escape(title)}</a></li>' for level, anchor, title in contents if level == 'h2') + '</ul></nav>'
+    toc = '<details class="doc-toc"><summary>On this page</summary><ul>' + ''.join(
+        f'<li><a href="#{anchor}">{escape(title)}</a></li>' for level, anchor, title in contents if level == 'h2') + '</ul></details>'
     return parser.renderer.render(tokens, parser.options, {}), toc

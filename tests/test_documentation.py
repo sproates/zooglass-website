@@ -84,7 +84,7 @@ class DocumentationTests(unittest.TestCase):
         build(output, 'https://preview.example/', self.config)
         self.assertGreater(validate(output), 15)
         html = (output / 'documentation/0.1.4/service/intro/index.html').read_text()
-        for expected in ('id="start-here"', '<table>', '&lt;x&gt;', 'noindex,nofollow', '0.1.4 · service', 'Unpublished candidate'):
+        for expected in ('id="start-here"', '<table>', '&lt;x&gt;', 'noindex,nofollow', 'Version 0.1.4 · upcoming', 'Draft preview'):
             self.assertIn(expected, html)
         self.assertFalse((output / 'documentation/latest').exists())
 
@@ -128,6 +128,24 @@ class DocumentationTests(unittest.TestCase):
         self.assertNotIn(shell.common['css'], api_html)
         self.assertNotIn('{{', guide_html)
 
+    def test_version_picker_scales_and_profile_landing_has_one_title(self):
+        from dataclasses import replace
+        from documentation.presentation import toolbar
+        editions, _ = load(self.config)
+        choices = [replace(editions[-1], version=f'1.0.{n}') for n in range(30)]
+        html = toolbar(choices, choices[-1], 'embedded', 'intro')
+        self.assertIn('<details class="version-picker">', html)
+        self.assertEqual(html.count('<summary>'), 1)
+        self.assertEqual(html.count('<li>'), 30)
+        self.assertIn('/documentation/1.0.0/embedded/intro/', html)
+        output = self.output('out'); build(output, 'https://preview.example/', self.config)
+        profile = (output / 'documentation/0.1.4/embedded/index.html').read_text()
+        self.assertEqual(profile.count('<h1>Embedded Java</h1>'), 1)
+        self.assertNotIn('<h2>Embedded Java</h2>', profile)
+        self.assertNotIn('Guide revision', profile)
+        self.assertNotIn('Unpublished candidate', profile)
+        self.assertIn('class="doc-card"', profile)
+
     def test_changed_bundle_wrong_product_or_api_pin_fail(self):
         original = json.loads(self.config.read_text())
         for key in ('sha256', 'sourceCommit', 'javadocSha256'):
@@ -159,9 +177,10 @@ class DocumentationTests(unittest.TestCase):
         self.assertIn('source-reference', html)
 
     def test_javadoc_insertion_preserves_original_script_and_member_markup(self):
-        raw = b'<!doctype html><html><head><script>const text="<body>";</script></head><body class="api"><h1 id="member()">Type</h1></body></html>'
+        raw = b'<!doctype html><html><head><link rel="stylesheet" href="generated.css"><script>const text="<body>";</script></head><body class="api"><h1 id="member()">Type</h1></body></html>'
         changed = transform(raw, '<aside>Version</aside>', '/assets/docs.css', 'https://preview.example/api/Type.html')
         self.assertIn(b'<script>const text="<body>";</script>', changed)
+        self.assertGreater(changed.index(b'/assets/docs.css'), changed.index(b'generated.css'))
         self.assertIn(b'<body class="api"><aside>Version</aside><h1 id="member()">', changed)
         with self.assertRaises(ValueError): transform(b'<html>No body</html>', '', '', '')
 
