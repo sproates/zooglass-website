@@ -33,7 +33,7 @@
     {
       "version": "0.1.4",
       "bundle": ".docs-cache/0.1.4.zip",
-      "sha256": "025c513b91632a28d664a94ae8e94e7a3cc94e9d0716d436a1d8b5e74977dcd5",
+      "sha256": "3c0a74404a2e6d2434007d8b2e5d5f5be4a45a5d3d5a2787bae5494557cd58e3",
       "sourceCommit": "bfd6ec608fb86398fbca8e70b8a2b30ff2b3d53c",
       "javadocSha256": "0931224626deaa99c3a1eedc75d0c162c51383ff96489d6a23a90b35de161823",
       "sourceReferences": [
@@ -52,6 +52,7 @@
         "workbench/docs/ha-qualification.md",
         "workbench/docs/timeline-explanations.md",
         "workbench/docs/timeline-guide.md",
+        "zooglass/README.md",
         "zooglass/docs/access-policy.md",
         "zooglass/docs/configuration-authoring.md",
         "zooglass/docs/configuration-inspection.md",
