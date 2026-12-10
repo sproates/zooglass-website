@@ -1,41 +1,45 @@
-:root { color-scheme: light; --doc-ink:#183731; --doc-paper:#fbfaf6; --doc-line:#d7e1db; }
-.zg-docs { margin:0; color:var(--doc-ink); background:var(--doc-paper); font:17px/1.65 system-ui,sans-serif; }
-.zg-docs * { box-sizing:border-box; }
-.zg-docs a { color:#176451; text-underline-offset:.2em; }
-.zg-docs a:focus-visible,.zg-edition a:focus-visible { outline:3px solid #c2742b; outline-offset:4px; }
-.doc-site { display:flex; gap:2rem; padding:1.2rem 4vw; border-bottom:1px solid var(--doc-line); }
-.doc-site a:first-child { font-weight:800; margin-right:auto; }
-.doc-skip { position:absolute; left:1rem; top:-10rem; background:white; padding:.5rem; z-index:10; }
-.doc-skip:focus { top:0; }
-.zg-edition { display:flex; flex-wrap:wrap; gap:.6rem 1.5rem; align-items:center; padding:1rem 4vw; border-bottom:1px solid #cedad4; background:#edf4ef; color:#183731; font:14px/1.5 system-ui,sans-serif; }
+/* Documentation structure extends the shared Folio shell, not a second theme. */
+.zg-docs .doc-article p, .zg-docs .doc-overview p { margin:1rem 0; }
+.zg-docs .doc-article { font:17px/1.65 system-ui,sans-serif; }
+.zg-docs .doc-article nav { display:block; }
+.zg-docs .doc-article .doc-paging { display:flex; }
+.zg-docs .doc-columns main { padding-top:0; }
+.zg-docs .doc-overview h1 { margin-bottom:1.5rem; }
+.zg-docs .doc-overview { font:18px/1.6 Georgia,serif; }
+.zg-docs .doc-overview h2 { font:normal 1.5rem/1.3 Georgia,serif; }
+.zg-docs .doc-overview label { display:block; }
+.zg-docs #guide-search { max-width:100%; padding:.6rem; font:inherit; }
+.zg-edition { display:flex; flex-wrap:wrap; gap:.6rem 1.5rem; align-items:center; padding:1rem 0; border-bottom:1px solid #bdb098; background:var(--bg, #f6f2ea); color:var(--ink, #322c24); font:14px/1.5 system-ui,sans-serif; }
 .zg-edition strong { font-size:16px; }
 .zg-edition nav { display:flex; flex-wrap:wrap; gap:1rem; }
-.zg-edition a { color:#176451; text-decoration:underline; text-underline-offset:.2em; }
+.zg-edition a { color:inherit; text-decoration:underline; text-underline-offset:.2em; }
 .zg-edition [aria-current] { font-weight:800; text-decoration-thickness:3px; }
-.doc-columns { display:grid; grid-template-columns:200px minmax(0,800px) 200px; gap:2.5rem; max-width:1420px; padding:3rem 4vw; margin:auto; align-items:start; }
-.doc-sidebar,.doc-toc { font-size:14px; }
+.doc-columns { display:grid; grid-template-columns:200px minmax(0,800px) 200px; gap:2rem; max-width:1420px; padding:2rem 0; margin:auto; align-items:start; }
+.doc-sidebar,.doc-toc { font:14px/1.5 system-ui,sans-serif; display:block; margin:0; }
 .doc-sidebar ul,.doc-toc ul { list-style:none; padding:0; }
 .doc-sidebar li,.doc-toc li { margin:.7rem 0; }
 .doc-sidebar h2,.doc-toc h2 { font-size:15px; }
 .doc-article { min-width:0; }
-.doc-article h1,.doc-overview h1 { font-size:clamp(2rem,4vw,3.4rem); line-height:1.12; letter-spacing:-.04em; }
+.doc-article h1,.doc-overview h1 { font:normal clamp(2rem,4vw,3.4rem)/1.12 Georgia,serif; line-height:1.12; letter-spacing:-.04em; }
 .doc-article h2 { font-size:1.5rem; margin-top:2.5rem; }
 .doc-article h3 { margin-top:2rem; }
-.doc-article pre { padding:1.2rem; background:#edf1ed; border:1px solid var(--doc-line); border-radius:8px; overflow-x:auto; font-size:13px; line-height:1.65; }
+.doc-article pre { padding:1.2rem; background:var(--plate); border:1px solid #bdb098; border-radius:8px; overflow-x:auto; font-size:13px; line-height:1.65; }
 .doc-article code { font-size:.88em; overflow-wrap:anywhere; }
 .doc-article pre code { overflow-wrap:normal; }
 .doc-article table { display:block; overflow-x:auto; border-collapse:collapse; font-size:14px; }
-.doc-article th,.doc-article td { padding:.65rem; border:1px solid var(--doc-line); min-width:110px; text-align:left; }
+.doc-article th,.doc-article td { padding:.65rem; border:1px solid #bdb098; min-width:110px; text-align:left; }
 .doc-article h1,.doc-article h2,.doc-article h3 { scroll-margin-top:1rem; }
 .doc-article nav { font-size:14px; }
 .doc-note { background:#fff5df; border-left:4px solid #c28a33; padding:1rem; font-size:15px; }
-.doc-overview { max-width:1060px; margin:3rem auto; padding:0 4vw; min-height:50vh; }
+.doc-overview { max-width:1060px; margin:3rem auto; padding:0; min-height:50vh; }
 .eyebrow { text-transform:uppercase; letter-spacing:.12em; font-size:13px; }
 .edition-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:1.5rem; list-style:none; padding:0; margin:2rem 0; }
-.edition-cards li { border:1px solid var(--doc-line); border-radius:12px; padding:1.5rem; background:white; }
+.edition-cards li { border:1px solid #bdb098; border-radius:0; padding:1.5rem; background:transparent; }
 .edition-cards h2 { margin:0; }
-.doc-paging { display:flex; justify-content:space-between; gap:1rem; margin-top:3rem; border-top:1px solid var(--doc-line); padding-top:1rem; }
-.doc-footer { border-top:1px solid var(--doc-line); padding:2rem 4vw; font-size:14px; }
+.doc-paging { display:flex; justify-content:space-between; gap:1rem; margin-top:3rem; border-top:1px solid #bdb098; padding-top:1rem; }
 .source-reference::after { content:' ↗'; }
 @media(max-width:1150px) { .doc-columns { grid-template-columns:180px minmax(0,1fr); } .doc-toc { grid-column:2; grid-row:1; } .doc-article { grid-column:2; } .doc-sidebar { grid-row:1 / 3; } }
-@media(max-width:740px) { .doc-columns { display:flex; flex-direction:column; gap:1.5rem; padding:1.5rem 5vw; } .doc-sidebar,.doc-toc { width:100%; } .doc-toc { order:1; } .doc-article { order:2; width:100%; } .doc-sidebar ul { display:flex; flex-wrap:wrap; gap:.5rem 1rem; } .doc-site { gap:1rem; font-size:15px; } .zg-edition { padding:1rem 5vw; } .zg-edition span { flex-basis:100%; } }
+@media(max-width:740px) { .doc-columns { display:flex; flex-direction:column; gap:1.5rem; padding:1.5rem 0; } .doc-sidebar,.doc-toc { width:100%; } .doc-toc { order:1; } .doc-article { order:2; width:100%; } .doc-sidebar ul { display:flex; flex-wrap:wrap; gap:.5rem 1rem; } .zg-edition { padding:1rem 5vw; } .zg-edition span { flex-basis:100%; } }
+
+body:not(.zg-docs) > .zg-edition { padding:1rem 6vw; }
+aside.zg-edition a:link, aside.zg-edition a:visited { color: #322c24; }

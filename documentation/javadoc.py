@@ -23,13 +23,14 @@ class Structure(HTMLParser):
             self.body.append(offset)
 
 
-def transform(raw, header, stylesheet, canonical):
+def transform(raw, header, stylesheet, canonical, header_stylesheet=None):
     text = raw.decode('utf-8')
     structure = Structure(text)
     if len(structure.head) != 1 or len(structure.body) != 1:
         raise ValueError('Expected one Javadoc head and body')
     additions = [(structure.head[0], '<meta name="robots" content="noindex,nofollow">'
-                  f'<link rel="stylesheet" href="{stylesheet}"><link rel="canonical" href="{canonical}">'),
+                  f'<link rel="stylesheet" href="{stylesheet}"><link rel="canonical" href="{canonical}">'
+                  + (f'<link rel="stylesheet" href="{header_stylesheet}">' if header_stylesheet else '')),
                  (structure.body[0], header)]
     for offset, content in sorted(additions, reverse=True):
         text = text[:offset] + content + text[offset:]

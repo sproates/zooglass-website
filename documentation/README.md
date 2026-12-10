@@ -1,7 +1,9 @@
 # Documentation preview
 
 This renderer adds numbered guides and locally hosted Javadoc to the existing
-website. It is opt-in: the ordinary product-site build is unchanged. It currently
+website. Guides use the same Folio page template, header, navigation, palette and
+footer as the product pages. Javadoc receives the same header with isolated styles
+so its generated API layout remains intact. It is opt-in: the ordinary product-site build is unchanged. It currently
 accepts incomplete preview editions only, with no latest-complete alias or release
 promotion. Full manuals, historical audits and publication admission follow later.
 

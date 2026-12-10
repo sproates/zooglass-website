@@ -1,29 +1,14 @@
 """Build Folio with canonical URLs for its intended host."""
 import argparse
 import json
-from hashlib import sha256
 from pathlib import Path
 from shutil import copyfile
 from xml.etree import ElementTree as XML
+from site_layout import PAGES, SiteLayout, asset, render
 
 ROOT = Path(__file__).resolve().parent
 SRC = ROOT / "src"
-PAGES = {
-    "index.html": "Overview",
-    "behaviours.html": "Behaviours",
-    "architecture.html": "Architecture",
-    "demonstrations.html": "Demonstrations",
-    "integrations.html": "Integrations",
-    "integrations-kafka.html": "Connect Kafka",
-    "integrations-rabbitmq.html": "Connect RabbitMQ",
-    "integrations-recovery.html": "Kafka recovery",
-    "integrations-embedded.html": "Embed ZooGlass in Java",
-    "verification.html": "Verification",
-    "verification-timeline.html": "Deterministic timeline simulator",
-    "verification-evidence.html": "Runtime evidence",
-    "demonstrations-orders.html": "Orders",
-    "demonstrations-sports.html": "Sports",
-}
+
 
 
 DESCRIPTIONS = {
@@ -44,30 +29,14 @@ DESCRIPTIONS = {
 }
 
 
-def asset(source, output):
-    digest = sha256(source.read_bytes()).hexdigest()[:16]
-    relative = Path("assets") / f"{source.stem}.{digest}{source.suffix}"
-    copyfile(source, output / relative)
-    return relative.as_posix()
-
-
-def render(template, values):
-    for key, value in values.items():
-        template = template.replace("{{" + key + "}}", value)
-    return template
-
-
 def build(output, base, documentation=None):
     if documentation and output.exists():
         raise ValueError("Documentation previews require a fresh output directory")
     (output / "assets").mkdir(parents=True, exist_ok=True)
     copyfile(SRC / "favicon.ico", output / "favicon.ico")
     media = SRC / "media"
-    common = {
-        "share_image": base + asset(SRC / "share.png", output),
-        "favicon": asset(SRC / "favicon.svg", output),
-        "touch_icon": asset(SRC / "apple-touch-icon.png", output),
-        "css": asset(SRC / "folio.css", output),
+    shell = SiteLayout(output, base)
+    common = dict(shell.common) | {
         "video": asset(media / "continuous-driving.mp4", output),
         "poster": asset(media / "continuous-driving-desktop.webp", output),
         "footer": (SRC / "footer.html").read_text(),
@@ -79,18 +48,8 @@ def build(output, base, documentation=None):
     for demo in ("fleet", "orders", "sports"):
         common[demo + "_phone_video"] = asset(media / (demo + "-mobile.mp4"), output)
         common[demo + "_phone_poster"] = asset(media / (demo + "-mobile.webp"), output)
-    layout = (SRC / "layout.html").read_text()
     sitemap = XML.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
     for filename, name in PAGES.items():
-        links = []
-        for target, label in PAGES.items():
-            if target.startswith(("demonstrations-", "verification-", "integrations-")):
-                continue
-            current = ' aria-current="page"' if target == filename or (target == "demonstrations.html" and filename.startswith("demonstrations-")) or (target == "verification.html" and filename.startswith("verification-")) or (target == "integrations.html" and filename.startswith("integrations-")) else ""
-            href = "./" if target == "index.html" else target
-            links.append(f'<a href="{href}"{current}>{label}</a>')
-        if documentation:
-            links.append('<a href="documentation/">Documentation</a>')
         canonical = base if filename == "index.html" else base + filename
         XML.SubElement(XML.SubElement(sitemap, "url"), "loc").text = canonical
         content = render((SRC / "pages" / filename).read_text(), common)
@@ -99,10 +58,10 @@ def build(output, base, documentation=None):
             identity = {"@context": "https://schema.org", "@type": "WebSite",
                         "name": "ZooGlass", "url": base}
             site_identity = '<script type="application/ld+json">' + json.dumps(identity).replace("<", "\\u003c") + '</script>'
-        page = render(layout, dict(common, site_identity=site_identity, content=content, navigation="\n".join(links),
-                                  description=DESCRIPTIONS[filename],
-                                  title="ZooGlass · Event-driven live views" if filename == "index.html" else f"{name} · ZooGlass",
-                                  canonical=canonical))
+        page = shell.page("ZooGlass · Event-driven live views" if filename == "index.html" else f"{name} · ZooGlass",
+                          DESCRIPTIONS[filename], '<main id="content">' + content + '</main>',
+                          '/' if filename == 'index.html' else '/' + filename, filename,
+                          documentation=bool(documentation), site_identity=site_identity)
         (output / filename).write_text(page)
     if documentation:
         from documentation.render import build as build_documentation

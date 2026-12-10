@@ -73,7 +73,9 @@ class DocumentationTests(unittest.TestCase):
         result = self.root / name
         (result / 'assets').mkdir(parents=True)
         (result / 'index.html').write_text('<html><body>Product</body></html>')
-        (result / 'integrations.html').write_text('<html><body>Integrations</body></html>')
+        from site_layout import PAGES
+        for filename in PAGES:
+            (result / filename).write_text('<html><body>Product page</body></html>')
         (result / 'favicon.ico').write_bytes(b'icon')
         return result
 
@@ -108,6 +110,23 @@ class DocumentationTests(unittest.TestCase):
         notice = (output / 'documentation/0.1.3/unavailable/service/intro/index.html').read_text()
         self.assertIn('Topic unavailable in this edition', notice)
         self.assertIn('Browse this edition', notice)
+
+    def test_guides_and_api_reuse_site_navigation_without_api_css_leakage(self):
+        from site_layout import SiteLayout
+        output = self.output('out')
+        build(output, 'https://preview.example/', self.config)
+        shell = SiteLayout(output, 'https://preview.example/')
+        guide_html = (output / 'documentation/0.1.3/embedded/intro/index.html').read_text()
+        api_html = (output / 'documentation/0.1.3/embedded/api/Type.html').read_text()
+        for html in (guide_html, api_html):
+            self.assertIn(shell.header('documentation', True), html)
+            self.assertIn(shell.common['header_css'], html)
+            self.assertIn('aria-current="page">Documentation</a>', html)
+        self.assertIn('class="folio zg-docs"', guide_html)
+        self.assertIn(shell.common['css'], guide_html)
+        self.assertIn('class="project-credit"', guide_html)
+        self.assertNotIn(shell.common['css'], api_html)
+        self.assertNotIn('{{', guide_html)
 
     def test_changed_bundle_wrong_product_or_api_pin_fail(self):
         original = json.loads(self.config.read_text())

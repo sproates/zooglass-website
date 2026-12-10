@@ -61,4 +61,5 @@ preview before publication.
 The [preview renderer](documentation/README.md) adds numbered service and embedded
 guides and locally hosted Javadoc when explicitly selected at build time. The
 [preview catalogue](documentation-preview.json) pins incomplete 0.1.3/0.1.4 seed
-content. This is not a published documentation edition or a latest promotion.
+content. Documentation shares the product site’s Folio layout and navigation;
+Javadoc retains its own API layout under the shared ZooGlass header. This is not a published documentation edition or a latest promotion.

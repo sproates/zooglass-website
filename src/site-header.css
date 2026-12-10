@@ -1,0 +1,38 @@
+/* Shared by product pages, manuals and the isolated Javadoc site header. */
+header.site-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+  position: static;
+  width: auto;
+  border-bottom: 3px double #322c24;
+  padding: 23px 0;
+  color: #322c24;
+  background: #f6f2ea;
+  font: 14px system-ui, sans-serif;
+}
+.site-header .brand {
+  font: bold 22px Georgia, serif;
+  white-space: nowrap;
+}
+.site-header nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 12px 1.3em;
+  margin: 0;
+  font: 14px system-ui, sans-serif;
+}
+.site-header a { color: inherit; text-decoration: none; }
+.site-header a[aria-current] { text-decoration: underline; text-underline-offset: .22em; }
+.site-header a:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+.api-site-shell { padding: 0 6vw; background: #f6f2ea; }
+@media(max-width: 1000px) { header.site-header { align-items: start; } }
+@media(max-width: 740px) {
+  header.site-header { display: block; }
+  .site-header nav { margin-top: 8px; justify-content: flex-start; gap: 12px; }
+}
+/* Javadoc's own link rules must not recolour the shared site navigation. */
+.site-header a:link, .site-header a:visited { color: #322c24; }

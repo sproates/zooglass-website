@@ -31,6 +31,10 @@ const base = process.env.PREVIEW_URL || 'http://127.0.0.1:8051';
     await page.setViewportSize({ width: 390, height: 844 });
     for (const route of ['/documentation/', '/documentation/0.1.4/embedded/getting-started/', '/documentation/0.1.3/embedded/api/io/zooglass/embedded/EmbeddedRuntime.html']) {
       await page.goto(base + route);
+      const navigation = page.getByRole('navigation', { name: 'Pages', exact: true });
+      assert.equal(await navigation.getByRole('link').count(), 7);
+      assert.equal(await navigation.locator('[aria-current="page"]').innerText(), 'Documentation');
+      assert.equal(await page.locator('.site-header .brand').evaluate(el => getComputedStyle(el).color), 'rgb(50, 44, 36)');
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), route + ' overflows');
     }
     await page.goto(base + '/documentation/0.1.4/service/getting-started/');

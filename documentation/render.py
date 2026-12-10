@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 from urllib.parse import quote
 
+from site_layout import SiteLayout
 from .bundles import digest, load
 from .guides import render as render_guide, topic_url
 from .javadoc import transform, TRANSFORM
@@ -47,20 +48,18 @@ def header(editions, edition, profile=None, topic=None, api=None):
             + '</aside>')
 
 
-def page(title, body, route, base, css):
-    return f'''<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{escape(title)} · ZooGlass documentation</title><meta name="robots" content="noindex,nofollow">
-<link rel="canonical" href="{escape(base.rstrip('/') + route)}"><link rel="stylesheet" href="{css}">
-<link rel="icon" href="/favicon.ico"></head><body class="zg-docs">
-<a class="doc-skip" href="#content">Skip to content</a>
-<header class="doc-site"><a href="/">ZooGlass</a><a href="/documentation/">Documentation</a><a href="/integrations.html">Integrations</a></header>
-{body}<footer class="doc-footer"><a href="/">ZooGlass</a> · Version-specific documentation preview</footer></body></html>'''
+def renderer_sources():
+    files = list(ROOT.glob('*.py')) + [ROOT / 'style.css', ROOT / 'search.js']
+    files += [ROOT.parent / name for name in ('build.py', 'site_layout.py', 'requirements-docs.txt')]
+    files += [ROOT.parent / 'src' / name for name in
+              ('layout.html', 'header.html', 'footer.html', 'folio.css', 'site-header.css')]
+    return {path.relative_to(ROOT.parent).as_posix(): digest(path.read_bytes()) for path in files}
 
 
 def build(output, base, config):
     editions, catalogue_hash = load(config)
     output = Path(output)
+    shell = SiteLayout(output, base)
     css_raw = (ROOT / 'style.css').read_bytes()
     css = '/assets/documentation.' + digest(css_raw)[:16] + '.css'
     (output / css.lstrip('/')).write_bytes(css_raw)
@@ -68,6 +67,10 @@ def build(output, base, config):
     search_script = '/assets/documentation-search.' + digest(search_raw)[:16] + '.js'
     (output / search_script.lstrip('/')).write_bytes(search_raw)
     rendered, searches = {css.lstrip('/'): digest(css_raw), search_script.lstrip('/'): digest(search_raw)}, {}
+
+    for key in ('css', 'header_css', 'favicon', 'touch_icon'):
+        name = shell.common[key].lstrip('/')
+        rendered[name] = digest((output / name).read_bytes())
 
     def write(route, raw):
         if not route.startswith('/') or route.startswith('//'):
@@ -84,7 +87,10 @@ def build(output, base, config):
         rendered[path] = digest(destination.read_bytes())
 
     def guide_page(title, body, route):
-        write(route, page(title, body, route, base, css))
+        write(route, shell.page(title + ' · ZooGlass documentation',
+                                'Version-specific ZooGlass guides and API reference.', body, route,
+                                'documentation', documentation=True, preview=True, body_class='folio zg-docs',
+                                extra_head=f'<link rel="stylesheet" href="{css}">'))
 
     cards = ''.join(f'<li><h2><a href="{edition_url(e)}">ZooGlass {e.version}</a></h2>'
                     f'<p>{"Service and embedded · unpublished candidate" if e.release["status"] == "candidate" else "Embedded only · published product"}</p>'
@@ -137,7 +143,8 @@ def build(output, base, config):
         for name, raw in edition.api.items():
             route = root + 'embedded/api/' + name
             if name.endswith('.html'):
-                raw = transform(raw, header(editions, edition, 'embedded', api=name), css, base.rstrip('/') + route)
+                raw = transform(raw, '<div class="api-site-shell">' + shell.header('documentation', True) + '</div>' + header(editions, edition, 'embedded', api=name),
+                                css, base.rstrip('/') + route, shell.common['header_css'])
             write(route, raw)
         write(root + 'original-javadoc.jar', edition.files['api/javadoc.jar'])
         search_list = ''.join(f'<li data-search="{escape(text, quote=True)}"><a href="{url}">{escape(title)}</a> — {profile} · {edition.version}</li>' for title, profile, url, text in searches[edition.version])
@@ -146,7 +153,7 @@ def build(output, base, config):
                    f'<p id="search-count" role="status">All topics in this edition. Filtering requires JavaScript.</p><ul>{search_list}</ul><script src="{search_script}" defer></script><p><a href="{root}embedded/api/search.html">Search the Javadoc API</a></p></main>', root + 'search/')
     manifest = {'format': 1, 'preview': True, 'catalogueSha256': catalogue_hash,
                 'renderer': {'markdown-it-py': package_version('markdown-it-py'), 'mdurl': package_version('mdurl'), 'javadocTransform': TRANSFORM},
-                'rendererSources': {p.name: digest(p.read_bytes()) for p in sorted(ROOT.glob('*.py'))} | {'style.css': digest(css_raw), 'search.js': digest(search_raw), 'build.py': digest((ROOT.parent / 'build.py').read_bytes()), 'requirements-docs.txt': digest((ROOT.parent / 'requirements-docs.txt').read_bytes())},
+                'rendererSources': renderer_sources(),
                 'editions': {e.version: {'bundleSha256': e.pin, 'originalJavadocSha256': digest(e.files['api/javadoc.jar'])} for e in editions},
                 'renderedFiles': rendered}
     (output / 'documentation-deployment.json').write_text(json.dumps(manifest, indent=2, sort_keys=True) + '\n')
