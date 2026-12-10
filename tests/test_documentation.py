@@ -25,13 +25,13 @@ def zipped(files):
 def fixture(folder, versions=('0.1.3', '0.1.4')):
     entries = []
     for version in versions:
-        profiles = ['embedded'] if version == '0.1.3' else ['service', 'embedded']
+        profiles = ['embedded'] if version != '0.1.4' else ['service', 'embedded']
         api = zipped({'index.html': b'<html><head></head><body><a href="Type.html#method()">API</a></body></html>',
                       'Type.html': b'<html><head><script src="search.js"></script></head><body><h1 id="method()">Method</h1></body></html>',
                       'search.html': b'<html><head></head><body>Search</body></html>', 'search.js': b'const unchanged = "<body>";'})
         topics = [{'id': 'intro', 'profile': p, 'title': 'Introduction', 'source': p + '/intro.md'} for p in profiles]
         files = {'api/javadoc.jar': api} | {'content/' + t['source']: b'# Introduction\n\n## Start here\n\n[Jump](#start-here)\n\n| A | B |\n| - | - |\n| 1 | 2 |\n\n```java\nString x = "<x>";\n```' for t in topics}
-        published = version == '0.1.3'
+        published = version != '0.1.4'
         names = [f'zooglass-embedded-{version}{suffix}' for suffix in
                  ('.jar', '.pom', '-sources.jar', '-javadoc.jar')]
         if not published: names.append(f'zooglass-{version}.jar')
@@ -102,6 +102,20 @@ class DocumentationTests(unittest.TestCase):
                          after_html.split('<main id="content"')[1].split('</main>')[0])
         for subpath in ('original-javadoc.jar', 'embedded/api/search.js'):
             self.assertEqual((self.root / 'before/documentation/0.1.3' / subpath).read_bytes(), (self.root / 'after/documentation/0.1.3' / subpath).read_bytes())
+
+    def test_historical_api_setup_correction_preserves_original_archive(self):
+        self.config = fixture(self.root, ('0.1.1', '0.1.2', '0.1.3'))
+        output = self.output('history'); build(output, 'https://preview.example/', self.config)
+        editions, _ = load(self.config)
+        for edition in editions:
+            page = (output / f'documentation/{edition.version}/embedded/api/index.html').read_text()
+            if edition.version in ('0.1.1', '0.1.2'):
+                self.assertIn('The original API reference shows an older dependency version.', page)
+                self.assertIn(f'Use the {edition.version} setup instructions', page)
+            else:
+                self.assertNotIn('shows an older dependency version', page)
+            original = output / f'documentation/{edition.version}/original-javadoc.jar'
+            self.assertEqual(original.read_bytes(), edition.files['api/javadoc.jar'])
 
     def test_missing_topic_switch_is_an_explicit_static_notice(self):
         output = self.output('out'); build(output, 'https://preview.example/', self.config)

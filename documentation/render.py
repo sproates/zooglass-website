@@ -8,7 +8,7 @@ from site_layout import SiteLayout
 from .bundles import digest, load
 from .guides import render as render_guide, topic_url
 from .javadoc import transform, TRANSFORM
-from .presentation import edition_url, unavailable_url, toolbar, introduction, chapter_cards, edition_cards
+from .presentation import edition_url, unavailable_url, toolbar, introduction, chapter_cards, edition_cards, api_setup_note
 
 ROOT = Path(__file__).resolve().parent
 
@@ -101,7 +101,7 @@ def build(output, base, config):
         for name, raw in edition.api.items():
             route = root + 'embedded/api/' + name
             if name.endswith('.html'):
-                raw = transform(raw, '<div class="api-site-shell">' + shell.header('documentation', True) + '</div>' + toolbar(editions, edition, 'embedded', api=name),
+                raw = transform(raw, '<div class="api-site-shell">' + shell.header('documentation', True) + '</div>' + toolbar(editions, edition, 'embedded', api=name) + api_setup_note(edition),
                                 css, base.rstrip('/') + route, shell.common['header_css'])
             write(route, raw)
         write(root + 'original-javadoc.jar', edition.files['api/javadoc.jar'])

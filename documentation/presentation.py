@@ -90,3 +90,14 @@ def edition_cards(edition):
     cards.append(card('Embedded Java', 'Add ZooGlass to your application and manage views through its Java API.', root + 'embedded/'))
     cards.append(card('API reference', 'Find Java types, methods and their contracts.', root + 'embedded/api/index.html'))
     return '<div class="doc-cards">' + ''.join(cards) + '</div>'
+
+
+def api_setup_note(edition):
+    # These immutable releases contain a previous release's dependency example.
+    if edition.version not in ('0.1.1', '0.1.2'):
+        return ''
+    setup = next((topic for topic in edition.topics
+                  if topic['profile'] == 'embedded' and topic['id'] == 'getting-started'), None)
+    url = topic_url(edition, setup) if setup else edition_url(edition) + 'embedded/'
+    return ('<aside class="doc-note api-setup-note">The original API reference shows an older dependency version. '
+            f'<a href="{url}">Use the {edition.version} setup instructions</a>.</aside>')

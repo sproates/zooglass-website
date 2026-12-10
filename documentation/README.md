@@ -5,7 +5,8 @@ website. Guides use the same Folio page template, header, navigation, palette an
 footer as the product pages. Javadoc receives the same header with isolated styles
 and a matching Folio theme, while its generated API structure and scripts remain intact. It is opt-in: the ordinary product-site build is unchanged. It currently
 accepts incomplete preview editions only, with no latest-complete alias or release
-promotion. Full manuals, historical audits and publication admission follow later.
+promotion. Current manuals and historical guides have separate qualification records;
+publication admission remains a later gate.
 
 ## Prepare and render
 
@@ -16,9 +17,9 @@ python3 -m venv .venv
 .venv/bin/python -m pip install --require-hashes -r requirements-docs.txt
 ```
 
-Obtain the two `content.zip` exports identified in `documentation-preview.json`
-using the core repository's `docs/publishing/README.md`. Copy them into
-`.docs-cache/0.1.3.zip` and `.docs-cache/0.1.4.zip`. These are prepared content,
+Obtain each `content.zip` export identified in `documentation-preview.json`
+using the core repository's `docs/publishing/README.md`. Copy each to its listed
+`.docs-cache/<version>.zip` path. These are prepared content,
 not service builds. The hashes in the preview catalogue are required; another
 export needs an explicit reviewed pin update. Bundles stay outside Git history.
 
@@ -40,14 +41,17 @@ landing pages show one title and clear chapter cards. Release provenance stays i
 the deployment manifest rather than the reading interface. API theme overrides
 load after generated styles and preserve search, links and member anchors.
 
-The 0.1.3 embedded and unpublished 0.1.4 combined editions are **seed previews**.
-The historical 0.1.3 seed retains a recipe targeting 0.1.0 and is labelled accordingly.
-The 0.1.4 embedded manual replaces that recipe with a candidate-specific walkthrough,
-lifecycle, subscriptions, controls and an HTTP snapshot application. Its shared
-configuration reference now includes an explicit service/embedded/HA profile guide.
-The historical seed still needs that applicability audit.
-Original Javadoc bytes and version-specific APIs remain independently pinned.
-The earlier 0.1.0–0.1.2 guides are explicitly not prepared.
+Published 0.1.0–0.1.3 are embedded-only editions with retrospective, version-specific
+setup and shared audited behaviour guides. Registration is documented only for
+0.1.3. Original 0.1.1 and 0.1.2 Javadoc names an older dependency in its setup;
+a presentation note points readers to the corrected edition guide without changing
+the original archive. Historical API links can still lead to moving repository pages;
+companion guides use pinned source references.
+
+The unpublished 0.1.4 combined edition contains service and embedded manuals,
+configuration-profile guidance and detailed runtime references. Original Javadoc
+bytes and version-specific APIs remain independently pinned. All five editions
+remain previews until publication admission and final approval.
 
 ## Rendering contract
 
@@ -58,7 +62,7 @@ The earlier 0.1.0–0.1.2 guides are explicitly not prepared.
   the exact guide-source commit and a visible external-reference marker. Missing
   references fail the build. No link silently targets current main or latest.
 - Images and diagram extensions are not yet admitted; add their explicit rendering
-  and asset contracts when manuals need them. The current seed bundle has neither.
+  and asset contracts when manuals need them. The current bundles have neither.
 - Version switching uses ordinary HTML links. A missing topic has a numbered
   notice page and a link to the selected edition, including with JavaScript off.
 - Edition-scoped guide search filters the current edition’s content and labels
@@ -76,7 +80,7 @@ The earlier 0.1.0–0.1.2 guides are explicitly not prepared.
 Run the fast, offline fixtures with `.venv/bin/python -m unittest discover -s tests`.
 Real-bundle browser checks are additional qualification, including API search,
 version/profile links, missing topics and phone-width layouts. A preview is not
-acceptance of the seed manuals or permission to publish the website.
+publication acceptance of the manuals or permission to publish the website.
 
 For the browser qualification, use an already prepared Playwright installation
 and running preview (the test never installs browsers):
