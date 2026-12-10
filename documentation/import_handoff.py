@@ -1,6 +1,7 @@
 """Import a pinned documentation handoff into an atomic, verified local preview."""
 import argparse
 import json
+from hashlib import file_digest
 from pathlib import Path
 import re
 import shutil
@@ -25,7 +26,7 @@ def regular(path):
     return path.read_bytes()
 
 
-def inventory(root):
+def inventory(root, *, hash_files=True):
     """Include directories in validation, but hash only regular files."""
     require(root.is_dir() and not root.is_symlink(), 'Expected regular directory')
     result = {}
@@ -33,12 +34,16 @@ def inventory(root):
         mode = path.lstat().st_mode
         require(stat.S_ISREG(mode) or stat.S_ISDIR(mode), 'Unexpected non-regular entry')
         if stat.S_ISREG(mode):
-            result[path.relative_to(root).as_posix()] = digest(path.read_bytes())
+            pin = ''
+            if hash_files:
+                with path.open('rb') as stream:
+                    pin = file_digest(stream, 'sha256').hexdigest()
+            result[path.relative_to(root).as_posix()] = pin
     return result
 
 
 def read_handoff(root, pin):
-    actual = inventory(root)
+    actual = inventory(root, hash_files=False)
     raw = regular(root / 'handoff.json')
     require(digest(raw) == pin, 'Handoff SHA-256 differs')
     manifest = decode(raw)

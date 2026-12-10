@@ -119,3 +119,17 @@ class HandoffImportTests(unittest.TestCase):
         receipt_path.write_bytes(encoded(receipt))
         with self.assertRaisesRegex(ValueError, 'SHA-256 differs'):
             self.run_import()
+
+    def test_oversized_bundle_rejected_without_reading(self):
+        original = Path.read_bytes
+        def guarded(path):
+            if path.name == 'content.zip':
+                raise AssertionError('oversized bundle must not be read')
+            return original(path)
+        manifest_size = (self.handoff / 'handoff.json').stat().st_size
+        bundle = self.handoff / 'editions/0.1.3/content.zip'
+        with bundle.open('ab') as stream:
+            stream.write(b'x' * (manifest_size + 1))
+        with patch('documentation.import_handoff.LIMIT', manifest_size), patch.object(Path, 'read_bytes', guarded):
+            with self.assertRaisesRegex(ValueError, 'bounded regular'):
+                self.run_import()
