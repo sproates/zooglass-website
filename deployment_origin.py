@@ -15,7 +15,9 @@ WORKFLOW = '.github/workflows/pages.yml'
 def api(path):
     require(re.fullmatch(r'/repos/sproates/[A-Za-z0-9_.-]+/actions/runs/[1-9][0-9]*(?:/(?:jobs|artifacts)\?per_page=100)?', path), 'Unexpected recovery metadata path')
     token = os.environ.get('GH_TOKEN', '')
-    require(re.fullmatch(r'[A-Za-z0-9_]{1,8192}', token), 'A repository read token is required')
+    # Accept bearer-token syntax, including workflow credentials; reject header controls.
+    require(0 < len(token) <= 8192 and re.fullmatch(r'[A-Za-z0-9._~+/-]+=*', token),
+            'A repository read token is required')
     connection = http.client.HTTPSConnection('api.github.com', timeout=30)
     try:
         connection.request('GET', path, headers={'User-Agent': 'ZooGlass-website',
