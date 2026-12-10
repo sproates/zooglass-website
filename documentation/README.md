@@ -4,9 +4,10 @@ This renderer adds numbered guides and locally hosted Javadoc to the existing
 website. Guides use the same Folio page template, header, navigation, palette and
 footer as the product pages. Javadoc receives the same header with isolated styles
 and a matching Folio theme, while its generated API structure and scripts remain intact. It is opt-in: the ordinary product-site build is unchanged. It currently
-accepts incomplete preview editions only, with no latest-complete alias or release
-promotion. Current manuals and historical guides have separate qualification records;
-publication admission remains a later gate.
+keeps incomplete editions in preview mode unless an independently pinned release
+activation is supplied. Activation adds publication labels, downloads and an explicitly
+selected latest alias without rewriting the bundles. Current manuals and historical
+guides have separate qualification records; rendering does not authorise deployment.
 
 ## Prepare and render
 
@@ -137,3 +138,64 @@ checks rendered provenance and file hashes. A coordinated rewrite of a rendered
 page, deployment manifest and receipt is outside that consistency guarantee.
 Live activation must use a separately retained output digest or a fresh verified
 render; this preview importer does not perform activation.
+
+## Render an approved release activation
+
+Publication authority is separate from the immutable content bundle. The core
+release tools produce a `documentation-release-activation` record only after
+joining the public distributions and the reviewed full documentation handoff.
+Its independently retained SHA-256 is an authority input, not a self-signature.
+Keep the original handoff directory and all its sidecars unchanged.
+
+Render the approved numbered site with the previous latest pointer preserved:
+
+```sh
+.venv/bin/python build.py --output /path/to/new-site --base https://zooglass.io/ \
+  --documentation /path/to/catalogue.json \
+  --activation /path/to/activation.json --activation-sha256 RETAINED_ACTIVATION_SHA256 \
+  --handoff /path/to/original-handoff --stage numbered
+```
+
+The catalogue uses the existing preview input format and pins the same handoff
+bundles. Its `latestComplete` remains `null`; the separately validated activation
+record supplies publication state. Every retained edition must match its bundle,
+product source, guide source/revision, original Javadoc and source references.
+The historical embedded editions 0.1.0–0.1.3 retain their original publication
+identities. The combined target uses the new activation. Earlier combined editions
+require exact entries in `retainedPublications`, derived by the core producer from
+an independently pinned previous activation. Their bundle and guide revision cannot
+change silently. The first activation has `previousActivationSha256: null` and an
+empty retained map; subsequent activations retain the previous pin and a bounded,
+nonrecursive set of publication identities. The full-handoff reader-review hash is
+retained alongside both public distribution reports.
+
+The renderer checks its source files against `website.rendererCommit`. A later
+commit containing only deployment controls can use those exact renderer bytes;
+changing a renderer file requires a new reviewed renderer pin. The separate
+hosting receipt records the actual deployment workflow and commit.
+
+Activated pages have version-specific download links and omit the draft/upcoming
+labels and added noindex metadata. The bundles still contain their original
+candidate/preview metadata, and the hosted original Javadoc JARs are unchanged.
+Preview builds without an activation retain their existing behaviour.
+
+`--stage numbered` preserves `previous.websiteLatest`, including no latest alias
+when it is `null`. Only the separately authorised `--stage latest` selects the
+activation's target and writes `/documentation/latest/` as a redirect to that
+numbered edition. When a latest edition exists, every version picker includes
+`Latest (x.y.z)` linking to that alias. Topic and API version choices remain numbered. Rendering either stage
+is a local preparation action: it does not deploy, change GitHub latest or prove
+that any page is publicly available. The core coordinator gates the live sequence.
+
+Activated builds validate local links and write two inventories:
+
+- `documentation-deployment.json` format 2 records the activation hash, renderer
+  commit, stage, selected latest, original content pins and rendered documentation.
+- `site-deployment.json` format 1 records the same activation/stage/latest identity,
+  base URL and hashes of **all** site files, excluding itself. Retain its hash
+  independently and pin the complete deployment artifact separately.
+
+Neither inventory claims completed hosting or atomic activation. Public HTTP
+verification and the separately qualified hosting rollback procedure remain
+required before release closeout. The original preview receipt is not deployment
+approval and cannot substitute for the independent activation pin.

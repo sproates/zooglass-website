@@ -33,12 +33,12 @@ class Structure(HTMLParser):
             self.body.append(offset)
 
 
-def transform(raw, header, stylesheet, canonical, header_stylesheet=None):
+def transform(raw, header, stylesheet, canonical, header_stylesheet=None, *, preview=True):
     text = raw.decode('utf-8')
     structure = Structure(text)
     if len(structure.head) != 1 or len(structure.body) != 1 or structure.head_end is None:
         raise ValueError('Expected one Javadoc head and body')
-    additions = [(structure.head_end, '<meta name="robots" content="noindex,nofollow">'
+    additions = [(structure.head_end, ('<meta name="robots" content="noindex,nofollow">' if preview else '') +
                   f'<link rel="stylesheet" href="{stylesheet}"><link rel="canonical" href="{canonical}">'
                   + (f'<link rel="stylesheet" href="{header_stylesheet}">' if header_stylesheet else '')),
                  (structure.body[0], header)]

@@ -25,13 +25,13 @@ def zipped(files):
 def fixture(folder, versions=('0.1.3', '0.1.4')):
     entries = []
     for version in versions:
-        profiles = ['embedded'] if version != '0.1.4' else ['service', 'embedded']
+        published = tuple(map(int, version.split('.'))) < (0, 1, 4)
+        profiles = ['embedded'] if published else ['service', 'embedded']
         api = zipped({'index.html': b'<html><head></head><body><a href="Type.html#method()">API</a></body></html>',
                       'Type.html': b'<html><head><script src="search.js"></script></head><body><h1 id="method()">Method</h1></body></html>',
                       'search.html': b'<html><head></head><body>Search</body></html>', 'search.js': b'const unchanged = "<body>";'})
         topics = [{'id': 'intro', 'profile': p, 'title': 'Introduction', 'source': p + '/intro.md'} for p in profiles]
         files = {'api/javadoc.jar': api} | {'content/' + t['source']: b'# Introduction\n\n## Start here\n\n[Jump](#start-here)\n\n| A | B |\n| - | - |\n| 1 | 2 |\n\n```java\nString x = "<x>";\n```' for t in topics}
-        published = version != '0.1.4'
         names = [f'zooglass-embedded-{version}{suffix}' for suffix in
                  ('.jar', '.pom', '-sources.jar', '-javadoc.jar')]
         if not published: names.append(f'zooglass-{version}.jar')
@@ -136,6 +136,7 @@ class DocumentationTests(unittest.TestCase):
             self.assertIn(shell.header('documentation', True), html)
             self.assertIn(shell.common['header_css'], html)
             self.assertIn('aria-current="page">Documentation</a>', html)
+            self.assertNotIn('Latest (', html)
         self.assertIn('class="folio zg-docs"', guide_html)
         self.assertIn(shell.common['css'], guide_html)
         self.assertIn('class="project-credit"', guide_html)

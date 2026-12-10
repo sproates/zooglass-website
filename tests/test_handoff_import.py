@@ -10,10 +10,10 @@ from documentation.import_handoff import encoded, import_preview, read_handoff
 from test_documentation import fixture
 
 
-def handoff(root):
+def handoff(root, versions=('0.1.3', '0.1.4')):
     source = root / 'source'
     source.mkdir()
-    config = json.loads(fixture(source).read_text())
+    config = json.loads(fixture(source, versions).read_text())
     target = root / 'handoff'
     target.mkdir()
     entries = []

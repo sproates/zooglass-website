@@ -29,7 +29,11 @@ DESCRIPTIONS = {
 }
 
 
-def build(output, base, documentation=None):
+def build(output, base, documentation=None, *, activation=None, activation_sha256=None, handoff=None, stage=None):
+    activation_inputs = (activation, activation_sha256, handoff, stage)
+    if any(item is not None for item in activation_inputs) and (
+            documentation is None or not all(item is not None for item in activation_inputs)):
+        raise ValueError("Activation requires documentation, record, independent pin, original handoff and stage")
     if documentation and output.exists():
         raise ValueError("Documentation previews require a fresh output directory")
     (output / "assets").mkdir(parents=True, exist_ok=True)
@@ -65,11 +69,26 @@ def build(output, base, documentation=None):
         (output / filename).write_text(page)
     if documentation:
         from documentation.render import build as build_documentation
-        build_documentation(output, base, documentation)
+        deployment = build_documentation(output, base, documentation, activation=activation,
+                                         activation_sha256=activation_sha256, handoff=handoff, stage=stage)
+        if activation:
+            for name in sorted(deployment['renderedFiles']):
+                if name.endswith('/index.html') and not name.startswith('documentation/latest/'):
+                    XML.SubElement(XML.SubElement(sitemap, 'url'), 'loc').text = base + name.removesuffix('index.html')
     XML.indent(sitemap)
     XML.ElementTree(sitemap).write(output / "sitemap.xml", encoding="utf-8", xml_declaration=True)
     rule = "Allow: /" if base == "https://zooglass.io/" else "Disallow: /"
     (output / "robots.txt").write_text(f"User-agent: *\n{rule}\nSitemap: {base}sitemap.xml\n")
+    if activation:
+        from documentation.activation import verify_renderer
+        from documentation.import_handoff import encoded, inventory
+        from documentation.validate import validate
+        validate(output)
+        verify_renderer(deployment['rendererCommit'])
+        manifest = {'format': 1, 'baseUrl': base, 'rendererCommit': deployment['rendererCommit'],
+                    'activationSha256': activation_sha256, 'stage': stage,
+                    'latestComplete': deployment['latestComplete'], 'files': inventory(output)}
+        (output / 'site-deployment.json').write_bytes(encoded(manifest))
 
 
 if __name__ == "__main__":
@@ -77,5 +96,10 @@ if __name__ == "__main__":
     parser.add_argument("--output", type=Path, default=ROOT / "dist")
     parser.add_argument("--base", default="https://zooglass.io/")
     parser.add_argument("--documentation", type=Path, help="Pinned preview catalogue; does not publish")
+    parser.add_argument("--activation", type=Path, help="Independently approved release activation record")
+    parser.add_argument("--activation-sha256", help="Separately retained activation SHA-256")
+    parser.add_argument("--handoff", type=Path, help="Original verified documentation handoff")
+    parser.add_argument("--stage", choices=('numbered', 'latest'))
     args = parser.parse_args()
-    build(args.output, args.base.rstrip("/") + "/", args.documentation)
+    build(args.output, args.base.rstrip("/") + "/", args.documentation, activation=args.activation,
+          activation_sha256=args.activation_sha256, handoff=args.handoff, stage=args.stage)

@@ -13,8 +13,10 @@ def unavailable_url(edition, profile, topic):
     return edition_url(edition) + f'unavailable/{profile}/{topic}/'
 
 
-def version_picker(editions, selected, profile=None, topic=None, api=None):
+def version_picker(editions, selected, profile=None, topic=None, api=None, *, activated=False, latest=None):
     choices = []
+    if activated and latest is not None:
+        choices.append(f'<li><a href="/documentation/latest/">Latest ({latest})</a></li>')
     for edition in reversed(editions):
         target = edition_url(edition)
         if api is not None:
@@ -27,14 +29,14 @@ def version_picker(editions, selected, profile=None, topic=None, api=None):
             target = (edition_url(edition) + profile + '/' if profile in edition.release['profiles']
                       else unavailable_url(edition, profile, 'overview'))
         current = ' aria-current="page"' if edition.version == selected.version else ''
-        state = ' · upcoming' if edition.release['status'] == 'candidate' else ''
+        state = ' · upcoming' if edition.release['status'] == 'candidate' and not activated else ''
         choices.append(f'<li><a href="{target}"{current}>{edition.version}{state}</a></li>')
-    state = ' · upcoming' if selected.release['status'] == 'candidate' else ''
+    state = ' · upcoming' if selected.release['status'] == 'candidate' and not activated else ''
     return ('<details class="version-picker"><summary>Version ' + selected.version + state + '</summary>'
             '<nav aria-label="Documentation versions"><ul>' + ''.join(choices) + '</ul></nav></details>')
 
 
-def toolbar(editions, edition, profile=None, topic=None, api=None):
+def toolbar(editions, edition, profile=None, topic=None, api=None, *, activated=False, latest=None):
     active = 'api' if api is not None else profile
     sections = [('service', 'Service', 'service/'), ('embedded', 'Embedded Java', 'embedded/'),
                 ('api', 'API reference', 'embedded/api/index.html')]
@@ -45,8 +47,23 @@ def toolbar(editions, edition, profile=None, topic=None, api=None):
         current = ' aria-current="page"' if key == active else ''
         links.append(f'<a href="{edition_url(edition) + path}"{current}>{title}</a>')
     return ('<div class="doc-toolbar"><nav class="doc-sections" aria-label="Documentation sections">'
-            + ''.join(links) + '</nav><div class="doc-tools"><span class="draft-label">Draft preview</span>'
-            + version_picker(editions, edition, profile, topic, api) + '</div></div>')
+            + ''.join(links) + '</nav><div class="doc-tools">'
+            + ('' if activated else '<span class="draft-label">Draft preview</span>')
+            + version_picker(editions, edition, profile, topic, api, activated=activated, latest=latest) + '</div></div>')
+
+
+def downloads(edition):
+    """Only the activated renderer calls this; every destination names a version."""
+    version = edition.version
+    links = []
+    if 'service' in edition.release['profiles']:
+        base = f'https://github.com/sproates/zooglass/releases/download/v{version}/'
+        links.extend(((base + f'zooglass-{version}-service.zip', 'Download service ZIP'),
+                      (base + f'zooglass-{version}.jar', 'Download executable JAR')))
+    base = f'https://repo.maven.apache.org/maven2/io/zooglass/zooglass-embedded/{version}/'
+    links.append((base + f'zooglass-embedded-{version}.jar', 'Download embedded JAR'))
+    return '<nav class="doc-help" aria-label="Release downloads">' + ' · '.join(
+        f'<a href="{url}">{label}</a>' for url, label in links) + '</nav>'
 
 
 def card(title, description, url):
