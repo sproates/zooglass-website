@@ -38,7 +38,7 @@ def toolbar(editions, edition, profile=None, topic=None, api=None):
     active = 'api' if api is not None else profile
     sections = [('service', 'Service', 'service/'), ('embedded', 'Embedded Java', 'embedded/'),
                 ('api', 'API reference', 'embedded/api/index.html')]
-    links = []
+    links = ['<a class="doc-home" href="/documentation/">← Documentation home</a>']
     for key, title, path in sections:
         if key == 'service' and 'service' not in edition.release['profiles']:
             continue

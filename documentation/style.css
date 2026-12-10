@@ -97,3 +97,6 @@ body:has(> .api-site-shell) > header[role=banner] .nav-content {
   width:calc(100% - 12vw); max-width:1228px; margin:0 auto;
 }
 body:has(> .api-site-shell) .main-grid > main { padding-left:0; padding-right:0; }
+
+.doc-sections .doc-home { text-decoration:underline; padding-right:1rem; border-right:1px solid #bdb098; }
+@media(max-width:740px) { .doc-sections .doc-home { flex-basis:100%; border-right:0; padding-right:0; } }
