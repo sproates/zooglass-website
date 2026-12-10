@@ -102,3 +102,38 @@ Editions with more than eight chapters use a collapsible, height-bounded chapter
 menu. It uses native details/links and works without JavaScript. Detailed runtime,
 storage, policy and HA guides stay within the numbered edition; design/source and
 qualification references remain explicit links to the pinned Git commit.
+
+## Import a verified preview handoff
+
+The core repository's `docs/publishing/handoff.py` exports the requested editions
+from prepared, verified inputs. Transfer its completed directory and record the
+printed SHA-256 separately. In a clean, committed website checkout, run:
+
+```sh
+.venv/bin/python -m documentation.import_handoff \
+  --handoff /path/to/handoff --sha256 RECORDED_SHA256 \
+  --output /path/to/new-preview --base http://10.0.0.6:8051/
+```
+
+Serve `new-preview/site`. The importer checks the complete handoff, creates the
+pinned configuration, builds the site and validates local links before exposing
+the output directory. Its `preview-receipt.json` records the input pin, website
+commit, base URL and file hashes, including the renderer's deployment manifest.
+The original Javadoc remains unchanged in the input bundle.
+
+Repeat the same command to verify and reuse a completed preview. Changed inputs,
+changed output files or a different website commit require a new output path.
+A failed render leaves no completed output; retrying uses the same handoff.
+A terminated process may leave a hidden temporary directory beside the output;
+inspect and remove that directory after confirming the process has stopped.
+
+This is a local preview receipt, not proof of deployment or release completion.
+The command neither uploads files nor changes `latest`. Release assets, public
+verification and live deployment remain separate release steps.
+
+The local receipt detects accidental changes; it is not a signature. Resume
+revalidates the retained inputs against the separately supplied handoff pin and
+checks rendered provenance and file hashes. A coordinated rewrite of a rendered
+page, deployment manifest and receipt is outside that consistency guarantee.
+Live activation must use a separately retained output digest or a fresh verified
+render; this preview importer does not perform activation.

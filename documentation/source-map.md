@@ -5,6 +5,11 @@ This repository owns presentation and the numbered website routes.
 
 ```mermaid
 flowchart TD
+  handoff["Pinned core handoff"] -->|verified closed inventory| importer["documentation/import_handoff.py"]
+  importer -->|derived local configuration| bundle
+  importer -->|fresh full-site preview| build
+  importer -->|links and hashes before atomic completion| validate
+  importer -->|input identity and output hashes| receipt["preview-receipt.json"]
   build["build.py"] -->|shared page shell| shell["site_layout.py + src/layout.html"]
   render -->|shared header, styles and footer| shell
   shell -->|one navigation template| header["src/header.html + src/site-header.css"]
