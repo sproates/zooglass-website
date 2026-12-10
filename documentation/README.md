@@ -86,3 +86,7 @@ PLAYWRIGHT_MODULE=/absolute/path/to/node_modules/playwright \
 The current real-bundle check covers API search and a registration member anchor,
 return-to-guide navigation, edition-scoped guide filtering, 390-pixel layouts,
 keyboard focus and missing-topic switching with JavaScript disabled.
+
+On narrow screens, the labelled API tools control expands navigation and contents
+in the page flow, above the reference text. Escape closes it. The documentation
+subheader includes a direct link to Documentation home on guides and API pages.

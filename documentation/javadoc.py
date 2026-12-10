@@ -1,7 +1,8 @@
 """Insert a version header without reserialising generated Javadoc or scripts."""
+from html import escape
 from html.parser import HTMLParser
 
-TRANSFORM = 'folio-api-v2'
+TRANSFORM = 'folio-api-v3'
 
 
 class Structure(HTMLParser):
@@ -13,6 +14,7 @@ class Structure(HTMLParser):
         self.head_end = None
         self.head = []
         self.body = []
+        self.api_buttons = []
         self.feed(text)
 
     def handle_endtag(self, tag):
@@ -23,6 +25,8 @@ class Structure(HTMLParser):
     def handle_starttag(self, tag, attrs):
         line, column = self.getpos()
         offset = self.offsets[line - 1] + column + len(self.get_starttag_text())
+        if tag == 'button' and dict(attrs).get('id') == 'navbar-toggle-button':
+            self.api_buttons.append((offset - len(self.get_starttag_text()), offset, attrs))
         if tag == 'head':
             self.head.append(offset)
         if tag == 'body':
@@ -38,6 +42,14 @@ def transform(raw, header, stylesheet, canonical, header_stylesheet=None):
                   f'<link rel="stylesheet" href="{stylesheet}"><link rel="canonical" href="{canonical}">'
                   + (f'<link rel="stylesheet" href="{header_stylesheet}">' if header_stylesheet else '')),
                  (structure.body[0], header)]
-    for offset, content in sorted(additions, reverse=True):
-        text = text[:offset] + content + text[offset:]
+    edits = [(offset, offset, content) for offset, content in additions]
+    if len(structure.api_buttons) > 1:
+        raise ValueError('Expected at most one API navigation toggle')
+    for start, end, attributes in structure.api_buttons:
+        attributes = dict(attributes)
+        attributes['aria-label'] = 'API tools'
+        tag = '<button' + ''.join(f' {key}="{escape(value or "", quote=True)}"' for key, value in attributes.items()) + '>'
+        edits.append((start, end, tag + '<span class="api-tools-label">API tools</span>'))
+    for start, end, content in sorted(edits, reverse=True):
+        text = text[:start] + content + text[end:]
     return text.encode('utf-8')

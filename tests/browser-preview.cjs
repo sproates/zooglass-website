@@ -61,6 +61,23 @@ const base = process.env.PREVIEW_URL || 'http://127.0.0.1:8051';
     assert.equal(await page.locator('body').evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(246, 242, 234)');
     assert.equal(await page.locator('.top-nav').evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(246, 242, 234)');
     assert.ok(await page.locator('h1').evaluate(el => getComputedStyle(el).fontFamily.includes('Georgia')));
+    for (const width of [390, 1000]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(base + '/documentation/0.1.4/embedded/api/io/zooglass/embedded/RuntimeCloseException.html');
+      const tools = page.getByRole('button', { name: 'API tools', exact: true });
+      await tools.click();
+      assert.equal(await tools.getAttribute('aria-expanded'), 'true');
+      const bounds = await page.evaluate(() => ({
+        main: document.querySelector('main').getBoundingClientRect().top,
+        contents: document.querySelector('#navbar-top nav.toc').getBoundingClientRect().bottom,
+      }));
+      assert.ok(bounds.main >= bounds.contents, `API tools overlap content at ${width}px`);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+      await page.keyboard.press('Escape');
+      assert.equal(await tools.getAttribute('aria-expanded'), 'false');
+      await page.getByRole('navigation', { name: 'Documentation sections' }).getByRole('link', { name: 'Documentation home' }).click();
+      assert.ok(page.url().endsWith('/documentation/'));
+    }
     assert.deepEqual(failures, []);
     console.log('Passed API search/member anchor, guide search, phone width, keyboard and no-JavaScript switching');
   } finally {

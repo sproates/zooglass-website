@@ -182,6 +182,10 @@ class DocumentationTests(unittest.TestCase):
         self.assertIn(b'<script>const text="<body>";</script>', changed)
         self.assertGreater(changed.index(b'/assets/docs.css'), changed.index(b'generated.css'))
         self.assertIn(b'<body class="api"><aside>Version</aside><h1 id="member()">', changed)
+        toggle = b'<button id="navbar-toggle-button" aria-controls="navbar-top" aria-expanded="false" aria-label="Toggle navigation"><span></span></button>'
+        with_toggle = transform(raw.replace(b'</body>', toggle + b'</body>'), '', '', '')
+        self.assertIn(b'aria-controls="navbar-top" aria-expanded="false" aria-label="API tools"', with_toggle)
+        self.assertIn(b'<span class="api-tools-label">API tools</span><span></span>', with_toggle)
         with self.assertRaises(ValueError): transform(b'<html>No body</html>', '', '', '')
 
     def test_validation_rejects_changed_files_and_stale_topics(self):

@@ -100,3 +100,28 @@ body:has(> .api-site-shell) .main-grid > main { padding-left:0; padding-right:0;
 
 .doc-sections .doc-home { text-decoration:underline; padding-right:1rem; border-right:1px solid #bdb098; }
 @media(max-width:740px) { .doc-sections .doc-home { flex-basis:100%; border-right:0; padding-right:0; } }
+/* The responsive API panel participates in layout instead of covering the text. */
+body:has(> .api-site-shell) #navbar-toggle-button .nav-bar-toggle-icon { display:none; }
+@media screen and (max-width:1000px) {
+  body:has(> .api-site-shell) > header[role=banner] { position:static; max-height:none; }
+  body:has(> .api-site-shell) .top-nav { height:auto; min-height:44px; }
+  body:has(> .api-site-shell) .top-nav .nav-content { display:block; padding:.4rem 0; }
+  body:has(> .api-site-shell) button#navbar-toggle-button {
+    width:auto; height:auto; margin:0; padding:.45rem .75rem; border:1px solid #bdb098;
+    border-radius:4px; background:#f6f2ea; color:#322c24; font:14px/1.5 system-ui,sans-serif;
+  }
+  #navbar-toggle-button .api-tools-label::after { content:' ▾'; }
+  #navbar-toggle-button[aria-expanded=true] .api-tools-label::after { content:' ▴'; }
+  body:has(> .api-site-shell) .top-nav ul.nav-list {
+    position:static; width:100%; height:auto !important; padding:.5rem 0; margin:0;
+    background:transparent; overflow:visible;
+  }
+  body:has(> .api-site-shell) .top-nav ul.nav-list li { display:inline-block; height:auto; margin:0; padding:.4rem .65rem; }
+  body:has(> .api-site-shell) .top-nav nav.toc {
+    position:static; width:calc(100% - 12vw); height:auto !important; max-height:260px;
+    margin:0 auto .75rem; padding:.6rem; border:1px solid #bdb098; border-radius:4px;
+    background:#eee7d9; overflow:auto;
+  }
+  body:has(> .api-site-shell) .top-nav nav.toc .toc-header { position:static; padding:.3rem; background:transparent; flex-wrap:wrap; }
+  body:has(> .api-site-shell) .top-nav nav.toc .filter-input { max-width:100%; min-width:0; }
+}
