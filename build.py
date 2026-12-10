@@ -57,7 +57,9 @@ def render(template, values):
     return template
 
 
-def build(output, base):
+def build(output, base, documentation=None):
+    if documentation and output.exists():
+        raise ValueError("Documentation previews require a fresh output directory")
     (output / "assets").mkdir(parents=True, exist_ok=True)
     copyfile(SRC / "favicon.ico", output / "favicon.ico")
     media = SRC / "media"
@@ -87,6 +89,8 @@ def build(output, base):
             current = ' aria-current="page"' if target == filename or (target == "demonstrations.html" and filename.startswith("demonstrations-")) or (target == "verification.html" and filename.startswith("verification-")) or (target == "integrations.html" and filename.startswith("integrations-")) else ""
             href = "./" if target == "index.html" else target
             links.append(f'<a href="{href}"{current}>{label}</a>')
+        if documentation:
+            links.append('<a href="documentation/">Documentation</a>')
         canonical = base if filename == "index.html" else base + filename
         XML.SubElement(XML.SubElement(sitemap, "url"), "loc").text = canonical
         content = render((SRC / "pages" / filename).read_text(), common)
@@ -100,6 +104,9 @@ def build(output, base):
                                   title="ZooGlass · Event-driven live views" if filename == "index.html" else f"{name} · ZooGlass",
                                   canonical=canonical))
         (output / filename).write_text(page)
+    if documentation:
+        from documentation.render import build as build_documentation
+        build_documentation(output, base, documentation)
     XML.indent(sitemap)
     XML.ElementTree(sitemap).write(output / "sitemap.xml", encoding="utf-8", xml_declaration=True)
     rule = "Allow: /" if base == "https://zooglass.io/" else "Disallow: /"
@@ -110,5 +117,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=ROOT / "dist")
     parser.add_argument("--base", default="https://zooglass.io/")
+    parser.add_argument("--documentation", type=Path, help="Pinned preview catalogue; does not publish")
     args = parser.parse_args()
-    build(args.output, args.base.rstrip("/") + "/")
+    build(args.output, args.base.rstrip("/") + "/", args.documentation)

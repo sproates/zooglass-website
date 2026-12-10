@@ -1,0 +1,51 @@
+// Run against a prepared preview using an explicitly supplied Playwright install.
+const assert = require('node:assert/strict');
+const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const base = process.env.PREVIEW_URL || 'http://127.0.0.1:8051';
+
+(async () => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+    page.setDefaultTimeout(10000);
+    const failures = [];
+    page.on('pageerror', error => failures.push(error.message));
+    page.on('response', response => {
+      if (response.url().startsWith(base) && response.status() >= 400) failures.push(response.url());
+    });
+    await page.goto(base + '/documentation/0.1.3/embedded/api/search.html');
+    await page.locator('#page-search-input').fill('registerView');
+    const result = page.getByRole('link', { name: 'EmbeddedRuntime.registerView(String)'  });
+    await result.waitFor();
+    await result.click();
+    assert.ok(page.url().includes('registerView(java.lang.String)'));
+    assert.ok(await page.locator('[id="registerView(java.lang.String)"]').isVisible());
+    await page.locator('.zg-edition').getByRole('link', { name: 'Embedded guide', exact: true }).click();
+    assert.ok(page.url().endsWith('/0.1.3/embedded/'));
+    await page.goto(base + '/documentation/0.1.4/search/');
+    await page.locator('#guide-search').fill('no-such-phrase');
+    assert.equal(await page.locator('[data-search]:visible').count(), 0);
+    await page.locator('#guide-search').fill('register');
+    assert.ok(await page.locator('[data-search]:visible').count() > 0);
+    assert.ok((await page.locator('#search-count').innerText()).includes('matching topics'));
+    await page.setViewportSize({ width: 390, height: 844 });
+    for (const route of ['/documentation/', '/documentation/0.1.4/embedded/getting-started/', '/documentation/0.1.3/embedded/api/io/zooglass/embedded/EmbeddedRuntime.html']) {
+      await page.goto(base + route);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), route + ' overflows');
+    }
+    await page.goto(base + '/documentation/0.1.4/service/getting-started/');
+    await page.keyboard.press('Tab');
+    assert.equal(await page.locator(':focus').innerText(), 'Skip to content');
+    const noScript = await browser.newContext({ javaScriptEnabled: false });
+    const plain = await noScript.newPage();
+    await plain.goto(base + '/documentation/0.1.4/service/getting-started/');
+    await plain.getByRole('navigation', { name: 'Documentation versions' }).getByRole('link', { name: '0.1.3', exact: true }).click();
+    assert.ok(await plain.getByRole('heading', { name: 'Topic unavailable in this edition' }).isVisible());
+    await plain.getByRole('link', { name: 'Browse this edition' }).click();
+    assert.ok(plain.url().endsWith('/documentation/0.1.3/'));
+    assert.deepEqual(failures, []);
+    console.log('Passed API search/member anchor, guide search, phone width, keyboard and no-JavaScript switching');
+  } finally {
+    await browser.close();
+  }
+})().catch(error => { console.error(error); process.exitCode = 1; });

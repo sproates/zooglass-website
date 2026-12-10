@@ -1,0 +1,18 @@
+# Documentation renderer source map
+
+The core repository owns technical content and immutable export provenance.
+This repository owns presentation and the numbered website routes.
+
+```mermaid
+flowchart TD
+  build["build.py"] -->|optional preview input| render["documentation/render.py"]
+  config["documentation-preview.json"] -->|independent bundle and product pins| bundle["documentation/bundles.py"]
+  bundle -->|validated edition content| render
+  render -->|source paths and stable topics| guides["documentation/guides.py"]
+  render -->|original API pages and edition header| api["documentation/javadoc.py"]
+  guides -->|escaped CommonMark and tables| parser["pinned markdown-it-py"]
+  render -->|numbered routes and file hashes| output["preview + deployment manifest"]
+  output -->|offline links, anchors and inventory| validate["documentation/validate.py"]
+```
+
+Dependencies are prepared separately. Rendering uses local pinned bundles only.

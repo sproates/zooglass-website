@@ -55,3 +55,10 @@ technical reference. The embedded guide describes published 0.1.0, with Maven se
 a runnable example and explicit differences from standalone deployment.
 Keep supported profiles aligned with the core guides. Website changes require owner
 preview before publication.
+
+## Versioned documentation preview
+
+The [preview renderer](documentation/README.md) adds numbered service and embedded
+guides and locally hosted Javadoc when explicitly selected at build time. The
+[preview catalogue](documentation-preview.json) pins incomplete 0.1.3/0.1.4 seed
+content. This is not a published documentation edition or a latest promotion.
