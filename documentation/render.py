@@ -70,8 +70,11 @@ def build(output, base, config):
         searches[edition.version] = []
         for profile in edition.release['profiles']:
             topics = [t for t in edition.topics if t['profile'] == profile]
-            nav = '<nav class="doc-sidebar" aria-label="Guide chapters"><h2>In this guide</h2><ul>' + ''.join(
-                f'<li><a href="{topic_url(edition,t)}">{escape(t["title"])}</a></li>' for t in topics) + '</ul></nav>'
+            links = '<ul>' + ''.join(
+                f'<li><a href="{topic_url(edition,t)}">{escape(t["title"])}</a></li>' for t in topics) + '</ul>'
+            contents = ('<details class="doc-chapters"><summary>In this guide</summary>' + links + '</details>'
+                        if len(topics) > 8 else '<h2>In this guide</h2>' + links)
+            nav = '<nav class="doc-sidebar" aria-label="Guide chapters">' + contents + '</nav>'
             guide_page(profile.title(), toolbar(editions, edition, profile) + '<main id="content" class="doc-overview">'
                        + introduction(edition, profile) + chapter_cards(edition, profile) + '</main>', root + profile + '/')
             for index, topic in enumerate(topics):

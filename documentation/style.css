@@ -125,3 +125,8 @@ body:has(> .api-site-shell) #navbar-toggle-button .nav-bar-toggle-icon { display
   body:has(> .api-site-shell) .top-nav nav.toc .toc-header { position:static; padding:.3rem; background:transparent; flex-wrap:wrap; }
   body:has(> .api-site-shell) .top-nav nav.toc .filter-input { max-width:100%; min-width:0; }
 }
+
+.doc-chapters summary { cursor:pointer; text-decoration:underline; text-underline-offset:.2em; }
+.doc-chapters summary:focus-visible { outline:2px solid #322c24; outline-offset:3px; }
+.doc-chapters[open] > ul { display:block; max-height:60vh; overflow-y:auto; margin-top:.8rem; }
+.doc-chapters[open] > ul > li { margin:.7rem 0; }

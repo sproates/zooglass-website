@@ -93,3 +93,8 @@ keyboard focus and missing-topic switching with JavaScript disabled.
 On narrow screens, the labelled API tools control expands navigation and contents
 in the page flow, above the reference text. Escape closes it. The documentation
 subheader includes a direct link to Documentation home on guides and API pages.
+
+Editions with more than eight chapters use a collapsible, height-bounded chapter
+menu. It uses native details/links and works without JavaScript. Detailed runtime,
+storage, policy and HA guides stay within the numbered edition; design/source and
+qualification references remain explicit links to the pinned Git commit.
