@@ -1,0 +1,18 @@
+{
+  "activationSha256": "ab98ae92c69aedbccf7ef9b892dbd60c924865a72332d444d7da42b4c5c15182",
+  "format": 1,
+  "hostingQualificationSha256": "3ffc4cf80306bb060edd1e800a2e354e8ddaed83f44e0b83ef0501b850de4e45",
+  "numberedPublicReportSha256": "1db4a1500d0de4b88e27a9e0e7dcbc9be43a9b6b879ee1ba91b7968fa54dc05c",
+  "numberedSiteManifestSha256": "967b2907606c3fdee0e16c9af67d5e4ca2d8193def1b8a7c5499a7ed93a85f37",
+  "previous": {
+    "githubLatest": {
+      "id": 475678418,
+      "tag": "embedded-v0.1.3"
+    },
+    "websiteLatest": null
+  },
+  "purpose": "documentation-latest-approval",
+  "releaseId": 477414043,
+  "tag": "v0.1.4",
+  "version": "0.1.4"
+}

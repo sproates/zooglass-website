@@ -11,7 +11,7 @@
 <section class="chapter">
   <div class="two-column">
     <div>
-      <p class="guide-label">Available now · Java 25 · Version 0.1.0</p>
+      <p class="guide-label">Available now · Java 25 · Version 0.1.4</p>
       <h2>The same runtime, called from Java</h2>
       <p>Embedding gives reconciliation a home inside an existing application. There is no separate ZooGlass server to deploy and no WebSocket connection between your code and the runtime.</p>
       <p>Your application opens the runtime, publishes events and reads snapshots or consumes bounded pull subscriptions. ZooGlass applies the configured update, publication and freshness rules.</p>
@@ -24,8 +24,8 @@
   </div>
 </section>
 <section class="chapter guide-section" id="start">
-  <h2>Add the dependency</h2>
-  <p class="measure">Use Java 25 and add this dependency to your Maven project. Version 0.1.0 is on Maven Central; no extra repository or local ZooGlass build is needed.</p>
+  <h2>Try the original 0.1.0 example</h2>
+  <p class="measure">For a new application, follow the <a href="/documentation/0.1.4/embedded/getting-started/">0.1.4 getting-started guide and API reference</a>. The example below retains its published 0.1.0 dependency and API. Use Java 25; no extra repository or local ZooGlass build is needed.</p>
   <pre><code>&lt;dependency&gt;
   &lt;groupId&gt;io.zooglass&lt;/groupId&gt;
   &lt;artifactId&gt;zooglass-embedded&lt;/artifactId&gt;
@@ -129,9 +129,9 @@ java --class-path "lib/*" QuickStart.java</code></pre>
 <section class="closing" id="supported-profile">
   <h2>A published library with an explicit scope</h2>
   <p>Version 0.1.0 supports static expanded configuration, ordinary and fact fields, tracked and untracked sources, progress and retirement controls, freshness, and bounded pull subscriptions. The supported Java API is <code>io.zooglass.embedded</code>.</p>
-  <p>The embedded profile does not support PostgreSQL or HA, protected access, coalescing, dynamic views, callbacks or JPMS. Arbitrary dependency overrides are not qualified. It is a pre-1.0 library; check the release policy before changing versions.</p>
+  <p>That 0.1.0 profile does not support PostgreSQL or HA, protected access, coalescing, dynamic views, callbacks or JPMS. Version 0.1.3 added view registration over existing configured sources; the <a href="/documentation/0.1.4/embedded/controls/">0.1.4 registration guide</a> describes the current contract. Arbitrary dependency overrides are not qualified. It is a pre-1.0 library; check the release policy before changing versions.</p>
   <div class="guide-links">
-    <a href="https://github.com/sproates/zooglass/releases/tag/embedded-v0.1.0">Release notes and verified artifacts</a>
+    <a href="https://github.com/sproates/zooglass/releases/tag/embedded-v0.1.0">Original 0.1.0 release notes and artifacts</a>
     <a href="https://github.com/sproates/zooglass/blob/main/zooglass/embedded/qualification.md">Qualification evidence</a>
     <a href="https://github.com/sproates/zooglass/blob/main/docs/design/embedded-release.md">Compatibility and upgrade policy</a>
   </div>

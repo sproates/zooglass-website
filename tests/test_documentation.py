@@ -31,6 +31,12 @@ def fixture(folder, versions=('0.1.3', '0.1.4')):
                       'Type.html': b'<html><head><script src="search.js"></script></head><body><h1 id="method()">Method</h1></body></html>',
                       'search.html': b'<html><head></head><body>Search</body></html>', 'search.js': b'const unchanged = "<body>";'})
         topics = [{'id': 'intro', 'profile': p, 'title': 'Introduction', 'source': p + '/intro.md'} for p in profiles]
+        if not published:
+            # Full-site fixtures include the routes linked by the product entry points.
+            topics += [{'id': 'getting-started', 'profile': p, 'title': 'Getting started',
+                        'source': p + '/getting-started.md'} for p in profiles]
+            topics.append({'id': 'controls', 'profile': 'embedded', 'title': 'Controls',
+                           'source': 'embedded/controls.md'})
         files = {'api/javadoc.jar': api} | {'content/' + t['source']: b'# Introduction\n\n## Start here\n\n[Jump](#start-here)\n\n| A | B |\n| - | - |\n| 1 | 2 |\n\n```java\nString x = "<x>";\n```' for t in topics}
         names = [f'zooglass-embedded-{version}{suffix}' for suffix in
                  ('.jar', '.pom', '-sources.jar', '-javadoc.jar')]
