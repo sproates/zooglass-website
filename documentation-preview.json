@@ -1,0 +1,97 @@
+{
+  "format": 1,
+  "latestComplete": null,
+  "editions": [
+    {
+      "version": "0.1.0",
+      "bundle": ".docs-cache/0.1.0.zip",
+      "sha256": "d5ebd9dbc5f41c5bdc0d456c9b7bc9a7da236d7551fd89e2b263f96d8cd2049e",
+      "sourceCommit": "5ca59abfc7fcdf526a12cb38f3e52994c79b402c",
+      "javadocSha256": "f9d88205bd341a4c4cf8098bd7e1672967cfb9ddb3fee718182545c177f3f36a",
+      "sourceReferences": [
+        "docs/design/fact-revisions.md",
+        "docs/design/relationships-and-conflicts.md",
+        "examples/embedded-facts/README.md"
+      ]
+    },
+    {
+      "version": "0.1.1",
+      "bundle": ".docs-cache/0.1.1.zip",
+      "sha256": "af51d83dac3080016fcf0582d3cdb3d8023f547ac54bd2ce8a8461ed1441d830",
+      "sourceCommit": "48552c7f6f6f0c514adf4b0b6404ead8426d555f",
+      "javadocSha256": "8844a818600b6817b7d4ef0d979206e221cd6a84f982ad70bd06cbd2b54238f9",
+      "sourceReferences": [
+        "docs/design/fact-revisions.md",
+        "docs/design/relationships-and-conflicts.md",
+        "examples/embedded-facts/README.md"
+      ]
+    },
+    {
+      "version": "0.1.2",
+      "bundle": ".docs-cache/0.1.2.zip",
+      "sha256": "0871192b22b06dded80696b2940b91eacaf189bb440671d95bed30fa063e9bbc",
+      "sourceCommit": "101f223b2e93a73e93cff1bcddd71f031cc795cc",
+      "javadocSha256": "2b6d851b951064ac3988fc5d8c73f2068f29a41974c5ff89026215b610935e2d",
+      "sourceReferences": [
+        "docs/design/fact-revisions.md",
+        "docs/design/relationships-and-conflicts.md",
+        "examples/embedded-facts/README.md"
+      ]
+    },
+    {
+      "version": "0.1.3",
+      "bundle": ".docs-cache/0.1.3.zip",
+      "sha256": "5343eb96f2b79451c21f81d732ce8f933cb66fd671f68cf24ef7b17eeb2bffd4",
+      "sourceCommit": "44dfe50d859958da000d8db57f4e632764468f58",
+      "javadocSha256": "0931224626deaa99c3a1eedc75d0c162c51383ff96489d6a23a90b35de161823",
+      "sourceReferences": [
+        "docs/design/embedded-view-registration.md",
+        "docs/design/fact-revisions.md",
+        "docs/design/relationships-and-conflicts.md",
+        "examples/embedded-facts/README.md",
+        "examples/embedded-registration/README.md"
+      ]
+    },
+    {
+      "version": "0.1.4",
+      "bundle": ".docs-cache/0.1.4.zip",
+      "sha256": "141ba78951ab4fe67b0a315e8be03bccbce64fb98c190529e37a3e2dd3872b95",
+      "sourceCommit": "4c37cc30563a71e771474c00905246740a358a37",
+      "javadocSha256": "f0816891c1d5fb3fda7e29c23d5e59addaac6e779f6442e99396b4da1283fcd3",
+      "sourceReferences": [
+        "adapters/kafka/README.md",
+        "adapters/rabbitmq/README.md",
+        "clients/node/README.md",
+        "docs/design/behaviour-contracts.md",
+        "docs/design/clustering-high-availability.md",
+        "docs/design/configuration-authoring.md",
+        "docs/design/embedded-view-registration.md",
+        "docs/design/fact-revisions.md",
+        "docs/design/ha-client-protocol.md",
+        "docs/design/operational-logging.md",
+        "docs/design/relationships-and-conflicts.md",
+        "docs/design/view-access.md",
+        "docs/testing.md",
+        "docs/verification/authorisation.md",
+        "examples/embedded-facts/README.md",
+        "examples/embedded-registration/README.md",
+        "examples/kafka-orders/README.md",
+        "examples/mixed-orders/README.md",
+        "examples/order-outbox/README.md",
+        "workbench/docs/ha-client.md",
+        "workbench/docs/ha-fault-harness.md",
+        "workbench/docs/ha-qualification.md",
+        "workbench/docs/protected-client-acceptance.md",
+        "workbench/docs/timeline-explanations.md",
+        "workbench/docs/timeline-guide.md",
+        "workbench/src/ha-fixture/configuration.ts",
+        "workbench/src/ha-fixture/images.ts",
+        "zooglass/README.md",
+        "zooglass/docs/examples/configuration/orders-memory.json",
+        "zooglass/docs/examples/configuration/sales-sqlite.json",
+        "zooglass/docs/examples/configuration/sales.authored.json",
+        "zooglass/scripts/test-postgresql.py"
+      ]
+    }
+  ]
+}

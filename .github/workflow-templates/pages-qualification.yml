@@ -1,0 +1,89 @@
+# Copy to .github/workflows/pages.yml only in an explicitly approved isolated repository.
+# This is deliberately outside .github/workflows: it cannot run in the product repository.
+name: Isolated Pages qualification
+on:
+  workflow_dispatch:
+    inputs:
+      phase:
+        type: choice
+        options: [a, failed-b, b, rollback-a]
+        required: true
+      base_url:
+        description: https://sproates.github.io/APPROVED-ISOLATED-REPOSITORY/
+        type: string
+        required: true
+      a_run_id:
+        type: string
+      a_archive_sha256:
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: isolated-pages-qualification
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Prepare isolated fixture or deliberately fail before upload
+        if: inputs.phase != 'rollback-a'
+        env:
+          PHASE: ${{ inputs.phase }}
+          BASE_URL: ${{ inputs.base_url }}
+        run: python deployment_qualification.py prepare --label "$PHASE" --base-url "$BASE_URL" --site dist --recovery .docs-cache/recovery
+      - name: Verify retained A origin
+        if: inputs.phase == 'rollback-a'
+        id: origin
+        env:
+          GH_TOKEN: ${{ github.token }}
+          A_RUN: ${{ inputs.a_run_id }}
+        run: |
+          mkdir -p .docs-cache
+          python deployment_origin.py --repository "$GITHUB_REPOSITORY" --run-id "$A_RUN" --output .docs-cache/origin.json
+      - uses: actions/download-artifact@v4
+        if: inputs.phase == 'rollback-a'
+        with:
+          artifact-ids: ${{ steps.origin.outputs.artifact-id }}
+          run-id: ${{ inputs.a_run_id }}
+          github-token: ${{ github.token }}
+          path: .docs-cache/a
+          merge-multiple: true
+      - name: Restore A without re-rendering
+        if: inputs.phase == 'rollback-a'
+        env:
+          A_SHA: ${{ inputs.a_archive_sha256 }}
+          A_SOURCE: ${{ steps.origin.outputs.source }}
+        run: |
+          python deployment.py restore --archive .docs-cache/a/site.zip --receipt .docs-cache/a/archive-receipt.json \
+            --sha256 "$A_SHA" --source "$A_SOURCE" --output dist --recovery .docs-cache/recovery --workflow-source "$GITHUB_SHA"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site-recovery
+          path: .docs-cache/recovery/
+          retention-days: 90
+          if-no-files-found: error
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - name: Publish isolated fixture
+        id: publish
+        uses: actions/deploy-pages@v4

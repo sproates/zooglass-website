@@ -25,19 +25,19 @@
     <meta name="twitter:image" content="{{share_image}}" />
     <meta name="twitter:image:alt" content="ZooGlass — Event-driven live views. An elephant seen through a magnifying glass." />
     {{site_identity}}
-    <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48" />
+    {{robots}}
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
     <link rel="icon" href="{{favicon}}" type="image/svg+xml" sizes="any" />
     <link rel="apple-touch-icon" href="{{touch_icon}}" />
     <link rel="canonical" href="{{canonical}}" />
     <link rel="stylesheet" href="{{css}}" />
+    <link rel="stylesheet" href="{{header_css}}" />
+    {{extra_head}}
   </head>
-  <body class="folio">
+  <body class="{{body_class}}">
     <a class="skip-link" href="#content">Skip to content</a>
-    <header>
-      <a class="brand" href="./">ZooGlass</a>
-      <nav aria-label="Pages">{{navigation}}</nav>
-    </header>
-    <main id="content">{{content}}</main>
+    {{header}}
+    {{page_content}}
     {{footer}}
   </body>
 </html>

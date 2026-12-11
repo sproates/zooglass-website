@@ -1,29 +1,14 @@
 """Build Folio with canonical URLs for its intended host."""
 import argparse
 import json
-from hashlib import sha256
 from pathlib import Path
 from shutil import copyfile
 from xml.etree import ElementTree as XML
+from site_layout import PAGES, SiteLayout, asset, render
 
 ROOT = Path(__file__).resolve().parent
 SRC = ROOT / "src"
-PAGES = {
-    "index.html": "Overview",
-    "behaviours.html": "Behaviours",
-    "architecture.html": "Architecture",
-    "demonstrations.html": "Demonstrations",
-    "integrations.html": "Integrations",
-    "integrations-kafka.html": "Connect Kafka",
-    "integrations-rabbitmq.html": "Connect RabbitMQ",
-    "integrations-recovery.html": "Kafka recovery",
-    "integrations-embedded.html": "Embed ZooGlass in Java",
-    "verification.html": "Verification",
-    "verification-timeline.html": "Deterministic timeline simulator",
-    "verification-evidence.html": "Runtime evidence",
-    "demonstrations-orders.html": "Orders",
-    "demonstrations-sports.html": "Sports",
-}
+
 
 
 DESCRIPTIONS = {
@@ -44,28 +29,18 @@ DESCRIPTIONS = {
 }
 
 
-def asset(source, output):
-    digest = sha256(source.read_bytes()).hexdigest()[:16]
-    relative = Path("assets") / f"{source.stem}.{digest}{source.suffix}"
-    copyfile(source, output / relative)
-    return relative.as_posix()
-
-
-def render(template, values):
-    for key, value in values.items():
-        template = template.replace("{{" + key + "}}", value)
-    return template
-
-
-def build(output, base):
+def build(output, base, documentation=None, *, activation=None, activation_sha256=None, handoff=None, stage=None):
+    activation_inputs = (activation, activation_sha256, handoff, stage)
+    if any(item is not None for item in activation_inputs) and (
+            documentation is None or not all(item is not None for item in activation_inputs)):
+        raise ValueError("Activation requires documentation, record, independent pin, original handoff and stage")
+    if documentation and output.exists():
+        raise ValueError("Documentation previews require a fresh output directory")
     (output / "assets").mkdir(parents=True, exist_ok=True)
     copyfile(SRC / "favicon.ico", output / "favicon.ico")
     media = SRC / "media"
-    common = {
-        "share_image": base + asset(SRC / "share.png", output),
-        "favicon": asset(SRC / "favicon.svg", output),
-        "touch_icon": asset(SRC / "apple-touch-icon.png", output),
-        "css": asset(SRC / "folio.css", output),
+    shell = SiteLayout(output, base)
+    common = dict(shell.common) | {
         "video": asset(media / "continuous-driving.mp4", output),
         "poster": asset(media / "continuous-driving-desktop.webp", output),
         "footer": (SRC / "footer.html").read_text(),
@@ -77,16 +52,8 @@ def build(output, base):
     for demo in ("fleet", "orders", "sports"):
         common[demo + "_phone_video"] = asset(media / (demo + "-mobile.mp4"), output)
         common[demo + "_phone_poster"] = asset(media / (demo + "-mobile.webp"), output)
-    layout = (SRC / "layout.html").read_text()
     sitemap = XML.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
     for filename, name in PAGES.items():
-        links = []
-        for target, label in PAGES.items():
-            if target.startswith(("demonstrations-", "verification-", "integrations-")):
-                continue
-            current = ' aria-current="page"' if target == filename or (target == "demonstrations.html" and filename.startswith("demonstrations-")) or (target == "verification.html" and filename.startswith("verification-")) or (target == "integrations.html" and filename.startswith("integrations-")) else ""
-            href = "./" if target == "index.html" else target
-            links.append(f'<a href="{href}"{current}>{label}</a>')
         canonical = base if filename == "index.html" else base + filename
         XML.SubElement(XML.SubElement(sitemap, "url"), "loc").text = canonical
         content = render((SRC / "pages" / filename).read_text(), common)
@@ -95,20 +62,44 @@ def build(output, base):
             identity = {"@context": "https://schema.org", "@type": "WebSite",
                         "name": "ZooGlass", "url": base}
             site_identity = '<script type="application/ld+json">' + json.dumps(identity).replace("<", "\\u003c") + '</script>'
-        page = render(layout, dict(common, site_identity=site_identity, content=content, navigation="\n".join(links),
-                                  description=DESCRIPTIONS[filename],
-                                  title="ZooGlass · Event-driven live views" if filename == "index.html" else f"{name} · ZooGlass",
-                                  canonical=canonical))
+        page = shell.page("ZooGlass · Event-driven live views" if filename == "index.html" else f"{name} · ZooGlass",
+                          DESCRIPTIONS[filename], '<main id="content">' + content + '</main>',
+                          '/' if filename == 'index.html' else '/' + filename, filename,
+                          documentation=bool(documentation), site_identity=site_identity)
         (output / filename).write_text(page)
+    if documentation:
+        from documentation.render import build as build_documentation
+        deployment = build_documentation(output, base, documentation, activation=activation,
+                                         activation_sha256=activation_sha256, handoff=handoff, stage=stage)
+        if activation:
+            for name in sorted(deployment['renderedFiles']):
+                if name.endswith('/index.html') and not name.startswith('documentation/latest/'):
+                    XML.SubElement(XML.SubElement(sitemap, 'url'), 'loc').text = base + name.removesuffix('index.html')
     XML.indent(sitemap)
     XML.ElementTree(sitemap).write(output / "sitemap.xml", encoding="utf-8", xml_declaration=True)
     rule = "Allow: /" if base == "https://zooglass.io/" else "Disallow: /"
     (output / "robots.txt").write_text(f"User-agent: *\n{rule}\nSitemap: {base}sitemap.xml\n")
+    if activation:
+        from documentation.activation import verify_renderer
+        from documentation.import_handoff import encoded, inventory
+        from documentation.validate import validate
+        validate(output)
+        verify_renderer(deployment['rendererCommit'])
+        manifest = {'format': 1, 'baseUrl': base, 'rendererCommit': deployment['rendererCommit'],
+                    'activationSha256': activation_sha256, 'stage': stage,
+                    'latestComplete': deployment['latestComplete'], 'files': inventory(output)}
+        (output / 'site-deployment.json').write_bytes(encoded(manifest))
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=ROOT / "dist")
     parser.add_argument("--base", default="https://zooglass.io/")
+    parser.add_argument("--documentation", type=Path, help="Pinned preview catalogue; does not publish")
+    parser.add_argument("--activation", type=Path, help="Independently approved release activation record")
+    parser.add_argument("--activation-sha256", help="Separately retained activation SHA-256")
+    parser.add_argument("--handoff", type=Path, help="Original verified documentation handoff")
+    parser.add_argument("--stage", choices=('numbered', 'latest'))
     args = parser.parse_args()
-    build(args.output, args.base.rstrip("/") + "/")
+    build(args.output, args.base.rstrip("/") + "/", args.documentation, activation=args.activation,
+          activation_sha256=args.activation_sha256, handoff=args.handoff, stage=args.stage)

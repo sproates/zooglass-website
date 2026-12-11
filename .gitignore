@@ -1,3 +1,7 @@
 /dist/
 /concepts/
 /studies/
+/.venv/
+/.docs-cache/
+/preview/
+__pycache__/
