@@ -1,0 +1,138 @@
+{
+  "admissionRequestSha256": "7ba824749c835142e785773c2fff1c762efb5185ecd15a199032866a59c59f2e",
+  "assetsManifestSha256": "6a643b30ac4e6babd55232f9f149abd9fcbee30f4f91be0da0b7b73744ca2717",
+  "documentation": {
+    "editions": [
+      {
+        "bundle": "editions/0.1.0/content.zip",
+        "documentationRevision": 2,
+        "guideSourceCommit": "51512a1928c74505afe2c3587a7c43739ffbefed",
+        "javadocSha256": "f9d88205bd341a4c4cf8098bd7e1672967cfb9ddb3fee718182545c177f3f36a",
+        "sha256": "d5ebd9dbc5f41c5bdc0d456c9b7bc9a7da236d7551fd89e2b263f96d8cd2049e",
+        "sourceCommit": "5ca59abfc7fcdf526a12cb38f3e52994c79b402c",
+        "sourceReferences": [
+          "docs/design/fact-revisions.md",
+          "docs/design/relationships-and-conflicts.md",
+          "examples/embedded-facts/README.md"
+        ],
+        "version": "0.1.0"
+      },
+      {
+        "bundle": "editions/0.1.1/content.zip",
+        "documentationRevision": 2,
+        "guideSourceCommit": "51512a1928c74505afe2c3587a7c43739ffbefed",
+        "javadocSha256": "8844a818600b6817b7d4ef0d979206e221cd6a84f982ad70bd06cbd2b54238f9",
+        "sha256": "af51d83dac3080016fcf0582d3cdb3d8023f547ac54bd2ce8a8461ed1441d830",
+        "sourceCommit": "48552c7f6f6f0c514adf4b0b6404ead8426d555f",
+        "sourceReferences": [
+          "docs/design/fact-revisions.md",
+          "docs/design/relationships-and-conflicts.md",
+          "examples/embedded-facts/README.md"
+        ],
+        "version": "0.1.1"
+      },
+      {
+        "bundle": "editions/0.1.2/content.zip",
+        "documentationRevision": 2,
+        "guideSourceCommit": "51512a1928c74505afe2c3587a7c43739ffbefed",
+        "javadocSha256": "2b6d851b951064ac3988fc5d8c73f2068f29a41974c5ff89026215b610935e2d",
+        "sha256": "0871192b22b06dded80696b2940b91eacaf189bb440671d95bed30fa063e9bbc",
+        "sourceCommit": "101f223b2e93a73e93cff1bcddd71f031cc795cc",
+        "sourceReferences": [
+          "docs/design/fact-revisions.md",
+          "docs/design/relationships-and-conflicts.md",
+          "examples/embedded-facts/README.md"
+        ],
+        "version": "0.1.2"
+      },
+      {
+        "bundle": "editions/0.1.3/content.zip",
+        "documentationRevision": 3,
+        "guideSourceCommit": "51512a1928c74505afe2c3587a7c43739ffbefed",
+        "javadocSha256": "0931224626deaa99c3a1eedc75d0c162c51383ff96489d6a23a90b35de161823",
+        "sha256": "5343eb96f2b79451c21f81d732ce8f933cb66fd671f68cf24ef7b17eeb2bffd4",
+        "sourceCommit": "44dfe50d859958da000d8db57f4e632764468f58",
+        "sourceReferences": [
+          "docs/design/embedded-view-registration.md",
+          "docs/design/fact-revisions.md",
+          "docs/design/relationships-and-conflicts.md",
+          "examples/embedded-facts/README.md",
+          "examples/embedded-registration/README.md"
+        ],
+        "version": "0.1.3"
+      },
+      {
+        "bundle": "editions/0.1.4/content.zip",
+        "documentationRevision": 10,
+        "guideSourceCommit": "269add5790936fb581f28a21723a5cbb4c82d2a3",
+        "javadocSha256": "f0816891c1d5fb3fda7e29c23d5e59addaac6e779f6442e99396b4da1283fcd3",
+        "sha256": "9d038f9bf9321fea173caecac989534b3e8e1e03f2c5020b166969c8d234bd58",
+        "sourceCommit": "269add5790936fb581f28a21723a5cbb4c82d2a3",
+        "sourceReferences": [
+          "adapters/kafka/README.md",
+          "adapters/rabbitmq/README.md",
+          "clients/node/README.md",
+          "docs/design/behaviour-contracts.md",
+          "docs/design/clustering-high-availability.md",
+          "docs/design/configuration-authoring.md",
+          "docs/design/embedded-view-registration.md",
+          "docs/design/fact-revisions.md",
+          "docs/design/ha-client-protocol.md",
+          "docs/design/operational-logging.md",
+          "docs/design/relationships-and-conflicts.md",
+          "docs/design/view-access.md",
+          "docs/testing.md",
+          "docs/verification/authorisation.md",
+          "examples/embedded-facts/README.md",
+          "examples/embedded-registration/README.md",
+          "examples/kafka-orders/README.md",
+          "examples/mixed-orders/README.md",
+          "examples/order-outbox/README.md",
+          "workbench/docs/ha-client.md",
+          "workbench/docs/ha-fault-harness.md",
+          "workbench/docs/ha-qualification.md",
+          "workbench/docs/protected-client-acceptance.md",
+          "workbench/docs/timeline-explanations.md",
+          "workbench/docs/timeline-guide.md",
+          "workbench/src/ha-fixture/configuration.ts",
+          "workbench/src/ha-fixture/images.ts",
+          "zooglass/README.md",
+          "zooglass/docs/examples/configuration/orders-memory.json",
+          "zooglass/docs/examples/configuration/sales-sqlite.json",
+          "zooglass/docs/examples/configuration/sales.authored.json",
+          "zooglass/scripts/test-postgresql.py"
+        ],
+        "version": "0.1.4"
+      }
+    ],
+    "handoffSha256": "513e8f3e937e5e93385f280579f48777cb04d7befcd4c5d7a6bc808507ee8402",
+    "reviewSha256": "abd723334371355876eb41f846aa7abeb22b3d1d4a749ef4d85b825c99e78f35"
+  },
+  "format": 1,
+  "packageSha256": "e940eb804e7bd01d6c6e6b7cc0020c15a5bc2c2ba3043e6139b99976d5d6cceb",
+  "previous": {
+    "githubLatest": {
+      "id": 475678418,
+      "tag": "embedded-v0.1.3"
+    },
+    "websiteLatest": null
+  },
+  "previousActivationSha256": null,
+  "publication": {
+    "centralReportSha256": "c37fdac297afcc18d76508315eefe6486057b895fce16c5c86647231b93a59db",
+    "publishedAt": "2026-12-11T02:25:35Z",
+    "releaseId": 477414043,
+    "releaseIndexSha256": "c0382ac8ccd9b237ee77e695267954d2903dc1ee3f359b9bee19c425daedabc7",
+    "repository": "sproates/zooglass",
+    "serviceReportSha256": "bb2e1bbfb065e04e4c5e81ee27f7a1ffbe613b842302e105a0291c314507c9f4",
+    "tag": "v0.1.4"
+  },
+  "purpose": "documentation-release-activation",
+  "retainedPublications": {},
+  "sourceCommit": "269add5790936fb581f28a21723a5cbb4c82d2a3",
+  "version": "0.1.4",
+  "website": {
+    "rendererCommit": "cb22a39256eec2c9a8c6f7baef44efae86fcff84",
+    "repository": "sproates/zooglass-website"
+  }
+}
