@@ -9,6 +9,14 @@ activation is supplied. Activation adds publication labels, downloads and an exp
 selected latest alias without rewriting the bundles. Current manuals and historical
 guides have separate qualification records; rendering does not authorise deployment.
 
+## Browser client
+
+From 0.1.5 the service guide offers a browser client alongside the direct
+WebSocket walkthrough. The edition must supply both archive hashes and a
+browser chapter. The preview shows filenames and checksums. Activation adds
+numbered GitHub links and the matching npm command. Switching from that chapter
+to an earlier version opens its service guide or its embedded-only overview.
+
 ## Prepare and render
 
 Install the pinned parser and its dependency once:

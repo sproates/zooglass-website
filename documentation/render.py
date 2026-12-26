@@ -8,7 +8,7 @@ from site_layout import SiteLayout
 from .bundles import digest, load
 from .guides import render as render_guide, topic_url
 from .javadoc import transform, TRANSFORM
-from .presentation import edition_url, unavailable_url, toolbar, introduction, chapter_cards, edition_cards, api_setup_note, downloads
+from .presentation import browser_downloads, edition_url, unavailable_url, toolbar, introduction, chapter_cards, edition_cards, api_setup_note, downloads
 
 ROOT = Path(__file__).resolve().parent
 
@@ -91,6 +91,9 @@ def build(output, base, config, *, activation=None, activation_sha256=None, hand
                        + introduction(edition, profile) + chapter_cards(edition, profile) + '</main>', root + profile + '/')
             for index, topic in enumerate(topics):
                 html, toc = render_guide(edition, topic)
+                if profile == 'service' and topic['id'] == 'browser-client':
+                    intro, heading, sections = html.partition('<h2 ')
+                    html = intro + browser_downloads(edition, overlay is not None) + heading + sections
                 caveat = ('<p class="doc-note">Some settings below apply only to the standalone service. '
                           'The embedded configuration guide is still being completed.</p>'
                           if topic['profile'] == 'embedded' and topic['id'] == 'configuration'
@@ -104,7 +107,7 @@ def build(output, base, config, *, activation=None, activation_sha256=None, hand
                 route = topic_url(edition, topic)
                 guide_page(topic['title'], body, route)
                 searches[edition.version].append((topic['title'], profile, route, edition.files['content/' + topic['source']].decode('utf-8').lower()))
-        for profile, topic in sorted(all_topics):
+        for profile, topic in sorted(all_topics - {('service', 'browser-client')}):
             if topic != 'api' and any(t['profile'] == profile and t['id'] == topic for t in edition.topics):
                 continue
             guide_page('Topic unavailable', navigation(edition) + '<main id="content" class="doc-overview"><h1>Topic unavailable in this edition</h1>'

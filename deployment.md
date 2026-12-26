@@ -9,6 +9,26 @@ This tooling prepares and checks deployment inputs. It does not establish that
 hosting activation and rollback have been qualified. That requires the isolated
 exercise below and its independently verified run and public-response evidence.
 
+## Develop the next renderer with production frozen
+
+While `production-freeze.json` is present, ordinary builds test the current
+renderer and run `python verify_frozen.py`. The script rebuilds the approved
+site in a temporary checkout with its original deployment controls. The
+workflow skips uploads and deployment, including manual deploy requests.
+Explicit rollback still uses the normal recovery checks.
+
+Pin the deployed source commit and the SHA-256 of the public
+`site-deployment.json`. Take `catalogueSha256` from the matching public
+`documentation-deployment.json`. The previous renderer included temporary
+absolute paths in that field. After checking the whole rebuilt inventory,
+the comparison substitutes just that field in memory and requires the original
+site manifest hash. It leaves both receipts and files untouched.
+
+Changes to production controls or product inputs fail verification. Remove
+the freeze in the reviewed PR that activates the next numbered edition or
+an approved site refresh. The new activation must pin the exact renderer.
+Never use a squash merge that drops a referenced renderer commit.
+
 ## Enable versioned documentation
 
 Until `documentation-production.json` is added, the ordinary product site is built.
