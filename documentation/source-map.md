@@ -17,6 +17,7 @@ flowchart TD
   config["documentation-preview.json"] -->|independent bundle and product pins| bundle["documentation/bundles.py"]
   bundle -->|validated edition content| render
   render -->|edition navigation| presentation["documentation/presentation.py"]
+  presentation -->|edition archive hashes and activated download links| client["Browser chapter"]
   render -->|source paths and stable topics| guides["documentation/guides.py"]
   render -->|original API pages and edition header| api["documentation/javadoc.py"]
   guides -->|escaped CommonMark and tables| parser["pinned markdown-it-py"]

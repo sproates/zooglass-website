@@ -2,6 +2,7 @@
 from html import escape
 from urllib.parse import quote
 
+from .bundles import browser_files
 from .guides import topic_url
 
 
@@ -24,14 +25,20 @@ def version_picker(editions, selected, profile=None, topic=None, api=None, *, ac
                       else unavailable_url(edition, 'embedded', 'api'))
         elif profile and topic:
             found = next((t for t in edition.topics if (t['profile'], t['id']) == (profile, topic)), None)
-            target = topic_url(edition, found) if found else unavailable_url(edition, profile, topic)
+            if found:
+                target = topic_url(edition, found)
+            elif (profile, topic) == ('service', 'browser-client'):
+                if profile in edition.release['profiles']:
+                    target += 'service/'
+            else:
+                target = unavailable_url(edition, profile, topic)
         elif profile:
             target = (edition_url(edition) + profile + '/' if profile in edition.release['profiles']
                       else unavailable_url(edition, profile, 'overview'))
         current = ' aria-current="page"' if edition.version == selected.version else ''
-        state = ' · upcoming' if edition.release['status'] == 'candidate' and not activated else ''
+        state = ' · upcoming' if edition.release['status'] == 'candidate' and edition == editions[-1] and not activated else ''
         choices.append(f'<li><a href="{target}"{current}>{edition.version}{state}</a></li>')
-    state = ' · upcoming' if selected.release['status'] == 'candidate' and not activated else ''
+    state = ' · upcoming' if selected.release['status'] == 'candidate' and selected == editions[-1] and not activated else ''
     return ('<details class="version-picker"><summary>Version ' + selected.version + state + '</summary>'
             '<nav aria-label="Documentation versions"><ul>' + ''.join(choices) + '</ul></nav></details>')
 
@@ -60,10 +67,27 @@ def downloads(edition):
         base = f'https://github.com/sproates/zooglass/releases/download/v{version}/'
         links.extend(((base + f'zooglass-{version}-service.zip', 'Download service ZIP'),
                       (base + f'zooglass-{version}.jar', 'Download executable JAR')))
+        if browser_files(version):
+            links.append((edition_url(edition) + 'service/browser-client/#downloads', 'Browser downloads'))
     base = f'https://repo.maven.apache.org/maven2/io/zooglass/zooglass-embedded/{version}/'
     links.append((base + f'zooglass-embedded-{version}.jar', 'Download embedded JAR'))
     return '<nav class="doc-help" aria-label="Release downloads">' + ' · '.join(
         f'<a href="{url}">{label}</a>' for url, label in links) + '</nav>'
+
+
+def browser_downloads(edition, activated):
+    version = edition.version
+    items = []
+    for name, label in zip(browser_files(version), ('Static ZIP', 'npm tarball')):
+        checksum = edition.release['artifacts'][name]['sha256']
+        url = f'https://github.com/sproates/zooglass/releases/download/v{version}/{name}'
+        title = f'<a href="{url}">{label} ↓</a>' if activated else label
+        items.append(f'<li><strong>{title}</strong> <code>{name}</code>'
+                     f'<details><summary>SHA-256</summary><code>{checksum}</code></details></li>')
+    install = (f'<p>Install from npm with <code>npm install @zooglass/browser@{version}</code>.</p>'
+               if activated else '<p>Preview only. Downloads will appear here when this version is released.</p>')
+    return ('<section class="browser-downloads" id="downloads" aria-label="Browser downloads">'
+            + install + '<ul>' + ''.join(items) + '</ul></section>')
 
 
 def card(title, description, url):
@@ -90,6 +114,9 @@ def chapter_cards(edition, profile):
         'getting-started': 'Add ZooGlass, configure a view and follow an example from input to result.',
         'configuration': 'Understand the settings that control sources, views and runtime behaviour.',
     }
+    if profile == 'service' and browser_files(edition.version):
+        descriptions.update({'browser-client': 'Run the Orders page or add live snapshots to your application.',
+                             'browser': 'Subscribe, read updates and reconnect using the wire protocol.'})
     titles = {'getting-started': 'Getting started', 'configuration': 'Configuration'}
     cards = [card(titles.get(t['id'], t['title']), descriptions.get(t['id'], 'Read this chapter.'), topic_url(edition, t))
              for t in edition.topics if t['profile'] == profile]

@@ -37,14 +37,21 @@ def fixture(folder, versions=('0.1.3', '0.1.4')):
                         'source': p + '/getting-started.md'} for p in profiles]
             topics.append({'id': 'controls', 'profile': 'embedded', 'title': 'Controls',
                            'source': 'embedded/controls.md'})
+        browser = tuple(map(int, version.split('.'))) >= (0, 1, 5)
+        if browser:
+            topics.append({'id': 'browser-client', 'profile': 'service', 'title': 'Browser client',
+                           'source': 'service/browser-client.md'})
         files = {'api/javadoc.jar': api} | {'content/' + t['source']: b'# Introduction\n\n## Start here\n\n[Jump](#start-here)\n\n| A | B |\n| - | - |\n| 1 | 2 |\n\n```java\nString x = "<x>";\n```' for t in topics}
         names = [f'zooglass-embedded-{version}{suffix}' for suffix in
                  ('.jar', '.pom', '-sources.jar', '-javadoc.jar')]
         if not published: names.append(f'zooglass-{version}.jar')
+        if browser:
+            names.extend([f'zooglass-browser-{version}.zip', f'zooglass-browser-{version}.tgz'])
         artifacts = {}
         for name in names:
             location = ({'url': f'https://repo.maven.apache.org/maven2/io/zooglass/zooglass-embedded/{version}/{name}'}
                         if published else {'path': ('first/payload/' if name.startswith('zooglass-embedded-')
+                                                    else 'browser/downloads/' if name.startswith('zooglass-browser-')
                                                     else 'combined/') + name})
             artifacts[name] = location | {'sha256': digest(api) if name.endswith('-javadoc.jar') else 'b' * 64}
         evidence = ({name: {'url': f'https://github.com/sproates/zooglass/releases/download/embedded-v{version}/{name}',
@@ -84,6 +91,20 @@ class DocumentationTests(unittest.TestCase):
             (result / filename).write_text('<html><body>Product page</body></html>')
         (result / 'favicon.ico').write_bytes(b'icon')
         return result
+
+    def test_browser_preview_preserves_historical_navigation_and_withholds_downloads(self):
+        output = self.output('out')
+        config = fixture(self.root, ('0.1.3', '0.1.4', '0.1.5'))
+        build(output, 'https://preview.example/', config)
+        validate(output)
+        docs = output / 'documentation'
+        page = (docs / '0.1.5/service/browser-client/index.html').read_text()
+        for expected in ('zooglass-browser-0.1.5.zip', 'zooglass-browser-0.1.5.tgz', 'b' * 64,
+                         'href="/documentation/0.1.3/">0.1.3</a>', 'href="/documentation/0.1.4/service/">0.1.4</a>'):
+            self.assertIn(expected, page)
+        for absent in ('releases/download/', 'npm install @zooglass/browser@', '0.1.4 · upcoming'):
+            self.assertNotIn(absent, page)
+        self.assertFalse(list((docs / '0.1.4').rglob('browser-client')))
 
     def test_real_routes_headers_tables_code_and_local_references(self):
         output = self.output('out')

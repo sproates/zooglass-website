@@ -99,6 +99,12 @@ def content_path(value):
     return path_name(value)
 
 
+def browser_files(version):
+    if tuple(map(int, version.split('.'))) < (0, 1, 5):
+        return ()
+    return (f'zooglass-browser-{version}.zip', f'zooglass-browser-{version}.tgz')
+
+
 def check_release(release):
     """Mirror the core format-1 product identity; documentation metadata is separate."""
     fields(release, ('version', 'status', 'profiles', 'tag', 'publishedAt', 'sourceCommit',
@@ -123,7 +129,7 @@ def check_release(release):
         require(tuple(int(part) for part in version.split('.')) >= (0, 1, 4)
                 and release['profiles'] == ['service', 'embedded'], 'Combined candidates require service and embedded profiles')
         require(release['tag'] is None and release['publishedAt'] is None, 'Candidate is not published')
-        artifacts, evidence = embedded | {f'zooglass-{version}.jar'}, {'candidate.json', 'combined.json'}
+        artifacts, evidence = embedded | {f'zooglass-{version}.jar', *browser_files(version)}, {'candidate.json', 'combined.json'}
     fields(release['artifacts'], artifacts, 'release artifact inventory')
     fields(release['evidence'], evidence, 'release evidence inventory')
     for group in ('artifacts', 'evidence'):
@@ -137,7 +143,8 @@ def check_release(release):
                 require(pin['url'] == expected, 'Unexpected release input URL')
             else:
                 expected = ({'candidate.json': 'first/manifest.json', 'combined.json': 'combined/manifest.json'}[name]
-                            if group == 'evidence' else ('first/payload/' if name in embedded else 'combined/') + name)
+                            if group == 'evidence' else ('first/payload/' if name in embedded else 'browser/downloads/' if name in browser_files(version)
+                                                        else 'combined/') + name)
                 require(pin['path'] == expected, 'Unexpected candidate input path')
 
 
@@ -165,6 +172,8 @@ def check_plan(plan, release):
         require(identity not in identities, 'Duplicate topic')
         identities.add(identity)
         sources.add(topic['source'])
+    require((('service', 'browser-client') in identities) == bool(browser_files(release['version'])),
+            'Browser chapter must match the release inventory')
     for source in plan['assets']:
         content_path(source)
         require(source not in sources, 'Duplicate content asset')

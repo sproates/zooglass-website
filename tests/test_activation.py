@@ -186,6 +186,13 @@ class ActivationTests(unittest.TestCase):
         new = (output / 'documentation/0.1.5/index.html').read_text()
         self.assertIn('releases/download/v0.1.4/zooglass-0.1.4-service.zip', old)
         self.assertNotIn('releases/download/v0.1.5/', old)
+        self.assertNotIn('browser-client', old)
+        self.assertIn('/documentation/0.1.5/service/browser-client/#downloads', new)
+        page = (output / 'documentation/0.1.5/service/browser-client/index.html').read_text()
+        for extension in ('zip', 'tgz'):
+            self.assertIn('releases/download/v0.1.5/zooglass-browser-0.1.5.' + extension, page)
+        self.assertIn('npm install @zooglass/browser@0.1.5', page)
+        self.assertEqual(2, page.count('<summary>SHA-256</summary>'))
         self.assertIn('releases/download/v0.1.5/zooglass-0.1.5-service.zip', new)
         self.assertIn('0;url=/documentation/0.1.4/', (output / 'documentation/latest/index.html').read_text())
         deployment = json.loads((output / 'documentation-deployment.json').read_text())
