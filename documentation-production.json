@@ -1,17 +1,14 @@
 {
   "activation": {
-    "path": "documentation/releases/0.1.5/activation.json",
-    "sha256": "261d64a1a7fa360db7e9c51dc8ce3cde87fc6ac2b9a60147222e04dc0c7088ae"
+    "path": "documentation/releases/0.1.6/activation.json",
+    "sha256": "6f37f6f0cd181e7dcf6c932881848edf0025d45683f2ea4f62226855efc5fc17"
   },
   "format": 1,
   "handoff": {
-    "sha256": "c22301601e8802c4b71d8cafe29a60bbcab56da6a240c585013dd96d474941a1",
-    "url": "https://github.com/sproates/zooglass/releases/download/v0.1.5/zooglass-0.1.5-documentation-handoff.zip"
+    "sha256": "74389c858efd040d4351a5ecce64899396b2872664c986adaa51eb987aa7b20a",
+    "url": "https://github.com/sproates/zooglass/releases/download/v0.1.6/zooglass-0.1.6-documentation-handoff.zip"
   },
-  "latestApproval": {
-    "path": "documentation/releases/0.1.5/latest-approval.json",
-    "sha256": "94172cce373e1494752d6a94f4afb237d183db8c0ef2f13eec927f8deb7d1921"
-  },
-  "previousSiteManifestSha256": "66f9737530cc4f18d6d945762160849681edda20fac4adcb3d581cebbb38f62a",
-  "stage": "latest"
+  "latestApproval": null,
+  "previousSiteManifestSha256": "fc95e2448cf26b92a653c3a452792d349640bed23e75a3fe52f23119dd28affa",
+  "stage": "numbered"
 }
